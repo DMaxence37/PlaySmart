@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - Paramètres</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="../index.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title">⚙️ Paramètres</h1>
+        <p class="subtitle">Configuration de l'application</p>
+
+        <div class="button-group centered">
+            <a href="personnalisation.html" class="btn">
+                <span class="btn-icon">🎨</span>
+                <span class="btn-text">Personnalisation</span>
+            </a>
+            <a href="changelog.html" class="btn">
+                <span class="btn-icon">📌</span>
+                <span class="btn-text">Notes de mise à jour</span>
+            </a>
+            <a href="about.html" class="btn">
+                <span class="btn-icon">ℹ️</span>
+                <span class="btn-text">À propos</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+    </script>
+</body>
+</html>

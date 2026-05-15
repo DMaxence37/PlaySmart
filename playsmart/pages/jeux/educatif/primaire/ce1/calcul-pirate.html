@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <title>Calcul Pirate - PlaySmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/css/games.css">
+    <style>
+        .pirate-bg {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.05), transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(102, 126, 234, 0.05), transparent 40%);
+        }
+        .pirate-treasure {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            opacity: 0.4;
+        }
+        .calc-question {
+            font-size: 5rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-color);
+            margin: 30px 0;
+            animation: pop 0.4s ease;
+        }
+        .calc-answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .calc-answer-btn {
+            padding: 25px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .calc-answer-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        .calc-answer-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+        .calc-answer-btn.correct {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border-color: #10b981;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+        }
+        .calc-answer-btn.wrong {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            border-color: #ef4444;
+            color: white;
+            animation: shake 0.4s ease;
+        }
+        .treasure-progress {
+            font-size: 1.5rem;
+            margin: 10px 0 15px;
+            text-align: center;
+        }
+        @media (max-width: 500px) {
+            .calc-question { font-size: 3.5rem; }
+            .calc-answer-btn { font-size: 1.5rem; padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="back-btn">← Retour</a>
+
+    <div class="game-container">
+        <div class="game-title-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="game-icon">🏴‍☠️</span>
+                <div>
+                    <div class="game-name">Calcul Pirate</div>
+                    <div class="game-info">CE1 · Mathématiques</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area pirate-bg" id="introScreen">
+            <span class="pirate-treasure">⚓</span>
+            <div class="game-intro">
+                <h2>🏴‍☠️ Calcul Pirate</h2>
+                <p>Aide le pirate à retrouver son trésor en résolvant les calculs !</p>
+                <div class="game-rules">
+                    <strong>📜 Règles :</strong><br>
+                    • Tu as <strong>90 secondes</strong> ⏱️<br>
+                    • Additions, soustractions et multiplications simples<br>
+                    • Bonne réponse = <strong>+15 points</strong> ✅ + 1 pièce d'or 💰<br>
+                    • Mauvaise réponse = pas de point ❌<br>
+                    • <strong>20 pièces d'or</strong> = trésor débloqué ! 🏆
+                </div>
+                <button class="game-btn game-btn-primary" id="startBtn">⚔️ Lever l'ancre</button>
+            </div>
+        </div>
+
+        <div class="game-area pirate-bg" id="playScreen" style="display: none;">
+            <span class="pirate-treasure">🏴‍☠️</span>
+            <div class="game-stats-row">
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Temps</div>
+                    <div class="game-stat-value" id="timerValue">90</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Score</div>
+                    <div class="game-stat-value" id="scoreValue">0</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Pièces d'or</div>
+                    <div class="game-stat-value" id="coinsValue">0 / 20</div>
+                </div>
+            </div>
+            <div class="treasure-progress" id="treasureProgress">💰</div>
+            <div class="calc-question" id="question">2 + 3</div>
+            <div class="calc-answers" id="answers"></div>
+        </div>
+
+        <div class="game-area" id="endScreen" style="display: none;">
+            <div class="game-end">
+                <div class="game-end-icon" id="endIcon">🎉</div>
+                <h2 class="game-end-title" id="endTitle">Bien joué !</h2>
+                <p class="game-end-subtitle" id="endSubtitle"></p>
+                <div class="game-end-stats">
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endScore">0</div>
+                        <div class="game-end-stat-label">Score</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endCoins">0</div>
+                        <div class="game-end-stat-label">Pièces d'or</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endWrong">0</div>
+                        <div class="game-end-stat-label">Erreurs</div>
+                    </div>
+                </div>
+                <div class="game-end-xp" id="endXp">+0 XP</div>
+                <div class="game-actions">
+                    <button class="game-btn game-btn-primary" id="replayBtn">🔄 Rejouer</button>
+                    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="game-btn">📚 Autres jeux</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-flash" id="feedbackFlash"></div>
+
+    <script src="/script.js"></script>
+    <script src="/js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '/login.html';
+        }
+
+        const GAME_DURATION = 90;
+        const COINS_TARGET = 20;
+        let timeLeft = GAME_DURATION;
+        let score = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let coins = 0;
+        let currentAnswer = null;
+        let timer = null;
+        let isPlaying = false;
+
+        function generateQuestion() {
+            // CE1 : 50% additions/soustractions, 30% multiplications par 2/5/10, 20% calculs plus poussés
+            const rand = Math.random();
+            let a, b, result, expression;
+
+            if (rand < 0.4) {
+                // Addition (résultat max 50)
+                a = Math.floor(Math.random() * 30) + 5;
+                b = Math.floor(Math.random() * (50 - a)) + 2;
+                result = a + b;
+                expression = `${a} + ${b}`;
+            } else if (rand < 0.7) {
+                // Soustraction (résultat positif)
+                a = Math.floor(Math.random() * 40) + 10;
+                b = Math.floor(Math.random() * (a - 1)) + 1;
+                result = a - b;
+                expression = `${a} − ${b}`;
+            } else {
+                // Multiplication par 2, 5 ou 10
+                const mult = [2, 5, 10][Math.floor(Math.random() * 3)];
+                a = Math.floor(Math.random() * 9) + 1;
+                b = mult;
+                result = a * b;
+                expression = `${a} × ${b}`;
+            }
+
+            const wrongAnswers = new Set();
+            while (wrongAnswers.size < 3) {
+                const offsets = [-5, -3, -2, -1, 1, 2, 3, 5, 10];
+                const offset = offsets[Math.floor(Math.random() * offsets.length)];
+                const wrong = result + offset;
+                if (wrong >= 0 && wrong !== result && wrong <= 100) wrongAnswers.add(wrong);
+            }
+
+            const options = [...wrongAnswers, result];
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            return { expression, result, options };
+        }
+
+        function displayQuestion() {
+            const q = generateQuestion();
+            currentAnswer = q.result;
+            const questionEl = document.getElementById('question');
+            questionEl.textContent = q.expression;
+            questionEl.style.animation = 'none';
+            void questionEl.offsetWidth;
+            questionEl.style.animation = 'pop 0.4s ease';
+
+            const answersEl = document.getElementById('answers');
+            answersEl.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'calc-answer-btn';
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(btn, opt);
+                answersEl.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(btn, value) {
+            if (!isPlaying) return;
+            document.querySelectorAll('.calc-answer-btn').forEach(b => b.disabled = true);
+
+            const flash = document.getElementById('feedbackFlash');
+            flash.className = 'feedback-flash';
+            void flash.offsetWidth;
+
+            if (value === currentAnswer) {
+                btn.classList.add('correct');
+                score += 15;
+                correctCount++;
+                coins++;
+                flash.classList.add('correct');
+                document.getElementById('scoreValue').textContent = score;
+                document.getElementById('coinsValue').textContent = `${coins} / ${COINS_TARGET}`;
+                updateTreasure();
+            } else {
+                btn.classList.add('wrong');
+                wrongCount++;
+                flash.classList.add('wrong');
+                document.querySelectorAll('.calc-answer-btn').forEach(b => {
+                    if (parseInt(b.textContent, 10) === currentAnswer) b.classList.add('correct');
+                });
+            }
+
+            setTimeout(() => { if (isPlaying) displayQuestion(); }, 700);
+        }
+
+        function updateTreasure() {
+            const ratio = Math.min(coins / COINS_TARGET, 1);
+            const filled = Math.floor(ratio * 10);
+            const empty = 10 - filled;
+            document.getElementById('treasureProgress').textContent =
+                '💰'.repeat(filled) + '⚪'.repeat(empty) + (coins >= COINS_TARGET ? ' 🏆' : '');
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                const timerEl = document.getElementById('timerValue');
+                timerEl.textContent = timeLeft;
+                timerEl.classList.remove('timer-warning', 'timer-critical');
+                if (timeLeft <= 10) timerEl.classList.add('timer-critical');
+                else if (timeLeft <= 30) timerEl.classList.add('timer-warning');
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function startGame() {
+            timeLeft = GAME_DURATION;
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            coins = 0;
+            isPlaying = true;
+
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('playScreen').style.display = 'block';
+            document.getElementById('timerValue').textContent = timeLeft;
+            document.getElementById('scoreValue').textContent = 0;
+            document.getElementById('coinsValue').textContent = `0 / ${COINS_TARGET}`;
+            updateTreasure();
+            displayQuestion();
+            startTimer();
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timer);
+            document.getElementById('playScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+
+            const treasureFound = coins >= COINS_TARGET;
+            const isPerfect = (wrongCount === 0 && treasureFound);
+            let xpEarned = 8 + Math.floor(score / 2);
+            if (treasureFound) xpEarned += 30;
+            if (isPerfect) xpEarned += 40;
+
+            document.getElementById('endScore').textContent = score;
+            document.getElementById('endCoins').textContent = coins;
+            document.getElementById('endWrong').textContent = wrongCount;
+            document.getElementById('endXp').textContent = `+${xpEarned} XP`;
+
+            let icon, title, subtitle;
+            if (isPerfect) {
+                icon = '🏆'; title = 'Pirate parfait !'; subtitle = 'Trésor découvert sans aucune erreur !';
+            } else if (treasureFound) {
+                icon = '💰'; title = 'Trésor trouvé !'; subtitle = `${coins} pièces d'or récoltées !`;
+            } else if (coins >= 10) {
+                icon = '⚓'; title = 'Bel équipage !'; subtitle = 'Encore un effort pour le trésor !';
+            } else {
+                icon = '🏴‍☠️'; title = 'Mousaillon !'; subtitle = 'Le trésor se mérite, réessaye !';
+            }
+            document.getElementById('endIcon').textContent = icon;
+            document.getElementById('endTitle').textContent = title;
+            document.getElementById('endSubtitle').textContent = subtitle;
+
+            AchievementSystem.unlock('first_game');
+            registerGamePlayed('calcul_pirate', 'educatif');
+            if (isPerfect) {
+                AchievementSystem.unlock('perfect_score');
+                registerPerfectGame('calcul_pirate');
+            }
+            AchievementSystem.addBonusXp(xpEarned);
+        }
+
+        function registerGamePlayed(gameId, type) {
+            const played = JSON.parse(localStorage.getItem('gamesPlayed') || '[]');
+            if (!played.includes(gameId)) { played.push(gameId); localStorage.setItem('gamesPlayed', JSON.stringify(played)); }
+            const typed = JSON.parse(localStorage.getItem(`gamesPlayed_${type}`) || '[]');
+            if (!typed.includes(gameId)) { typed.push(gameId); localStorage.setItem(`gamesPlayed_${type}`, JSON.stringify(typed)); }
+            if (played.length >= 5) AchievementSystem.unlock('games_5');
+            if (played.length >= 15) AchievementSystem.unlock('games_15');
+            if (played.length >= 30) AchievementSystem.unlock('games_30');
+            const edu = JSON.parse(localStorage.getItem('gamesPlayed_educatif') || '[]');
+            const mini = JSON.parse(localStorage.getItem('gamesPlayed_minijeux') || '[]');
+            if (edu.length >= 10) AchievementSystem.unlock('edu_lover');
+            if (mini.length >= 10) AchievementSystem.unlock('mini_lover');
+            if (edu.length >= 1 && mini.length >= 1) AchievementSystem.unlock('all_rounder');
+        }
+
+        function registerPerfectGame(gameId) {
+            const perfects = JSON.parse(localStorage.getItem('perfectGames') || '[]');
+            if (!perfects.includes(gameId)) { perfects.push(gameId); localStorage.setItem('perfectGames', JSON.stringify(perfects)); }
+            if (perfects.length >= 5) AchievementSystem.unlock('perfect_5');
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('replayBtn').addEventListener('click', startGame);
+    </script>
+</body>
+</html>

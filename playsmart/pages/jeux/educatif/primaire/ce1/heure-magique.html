@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <title>Heure Magique - PlaySmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/css/games.css">
+    <style>
+        .clock-container {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+            animation: pop 0.4s ease;
+        }
+        .clock-svg {
+            width: 280px;
+            height: 280px;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.3));
+        }
+        .clock-face {
+            fill: rgba(255, 255, 255, 0.95);
+            stroke: #fbbf24;
+            stroke-width: 6;
+        }
+        .clock-mark {
+            stroke: #1f2937;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+        .clock-number {
+            font-family: 'Cinzel', 'Georgia', serif;
+            font-size: 22px;
+            font-weight: 700;
+            fill: #1f2937;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        .clock-hand-hour {
+            stroke: #1f2937;
+            stroke-width: 7;
+            stroke-linecap: round;
+        }
+        .clock-hand-minute {
+            stroke: #ef4444;
+            stroke-width: 5;
+            stroke-linecap: round;
+        }
+        .clock-center {
+            fill: #fbbf24;
+            stroke: #1f2937;
+            stroke-width: 2;
+        }
+
+        .time-answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        .time-answer-btn {
+            padding: 20px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 14px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .time-answer-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-3px);
+        }
+        .time-answer-btn:disabled { cursor: not-allowed; }
+        .time-answer-btn.correct {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border-color: #10b981;
+            color: white;
+            transform: scale(1.05);
+        }
+        .time-answer-btn.wrong {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            border-color: #ef4444;
+            color: white;
+            animation: shake 0.4s ease;
+        }
+        @media (max-width: 500px) {
+            .clock-svg { width: 220px; height: 220px; }
+            .time-answer-btn { font-size: 1.3rem; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="back-btn">← Retour</a>
+
+    <div class="game-container">
+        <div class="game-title-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="game-icon">🕐</span>
+                <div>
+                    <div class="game-name">Heure Magique</div>
+                    <div class="game-info">CE1 · Mathématiques</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area" id="introScreen">
+            <div class="game-intro">
+                <h2>🕐 Heure Magique</h2>
+                <p>Apprends à lire l'heure sur une horloge !</p>
+                <div class="game-rules">
+                    <strong>📜 Règles :</strong><br>
+                    • <strong>10 horloges</strong> à lire 🕐<br>
+                    • Choisis la bonne heure parmi 4 propositions<br>
+                    • Aiguille noire = heures, aiguille rouge = minutes<br>
+                    • Bonne réponse = <strong>+15 points</strong> ✅<br>
+                    • Sans erreur = bonus 🏆
+                </div>
+                <button class="game-btn game-btn-primary" id="startBtn">▶️ Commencer</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="playScreen" style="display: none;">
+            <div class="game-stats-row">
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Horloge</div>
+                    <div class="game-stat-value" id="indexValue">1 / 10</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Score</div>
+                    <div class="game-stat-value" id="scoreValue">0</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Erreurs</div>
+                    <div class="game-stat-value" id="errorsValue">0</div>
+                </div>
+            </div>
+
+            <div class="clock-container">
+                <svg class="clock-svg" id="clockSvg" viewBox="0 0 200 200">
+                    <!-- Cadran -->
+                    <circle class="clock-face" cx="100" cy="100" r="92"/>
+                    <!-- Marques (générées en JS) -->
+                    <g id="clockMarks"></g>
+                    <!-- Nombres (générés en JS) -->
+                    <g id="clockNumbers"></g>
+                    <!-- Aiguilles -->
+                    <line class="clock-hand-hour" id="hourHand" x1="100" y1="100" x2="100" y2="55"/>
+                    <line class="clock-hand-minute" id="minuteHand" x1="100" y1="100" x2="100" y2="35"/>
+                    <!-- Centre -->
+                    <circle class="clock-center" cx="100" cy="100" r="6"/>
+                </svg>
+            </div>
+
+            <div class="time-answers" id="timeAnswers"></div>
+        </div>
+
+        <div class="game-area" id="endScreen" style="display: none;">
+            <div class="game-end">
+                <div class="game-end-icon" id="endIcon">🎉</div>
+                <h2 class="game-end-title" id="endTitle">Bien joué !</h2>
+                <p class="game-end-subtitle" id="endSubtitle"></p>
+                <div class="game-end-stats">
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endScore">0</div>
+                        <div class="game-end-stat-label">Score</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endCorrect">0</div>
+                        <div class="game-end-stat-label">Bonnes</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endErrors">0</div>
+                        <div class="game-end-stat-label">Erreurs</div>
+                    </div>
+                </div>
+                <div class="game-end-xp" id="endXp">+0 XP</div>
+                <div class="game-actions">
+                    <button class="game-btn game-btn-primary" id="replayBtn">🔄 Rejouer</button>
+                    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="game-btn">📚 Autres jeux</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-flash" id="feedbackFlash"></div>
+
+    <script src="/script.js"></script>
+    <script src="/js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '/login.html';
+        }
+
+        // === Construction du cadran (une seule fois) ===
+        function buildClockFace() {
+            const marks = document.getElementById('clockMarks');
+            const numbers = document.getElementById('clockNumbers');
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 - 90) * Math.PI / 180;
+                // Marques
+                const x1 = 100 + Math.cos(angle) * 80;
+                const y1 = 100 + Math.sin(angle) * 80;
+                const x2 = 100 + Math.cos(angle) * 88;
+                const y2 = 100 + Math.sin(angle) * 88;
+                const mark = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                mark.setAttribute('class', 'clock-mark');
+                mark.setAttribute('x1', x1); mark.setAttribute('y1', y1);
+                mark.setAttribute('x2', x2); mark.setAttribute('y2', y2);
+                marks.appendChild(mark);
+
+                // Nombre
+                const numX = 100 + Math.cos(angle) * 68;
+                const numY = 100 + Math.sin(angle) * 68;
+                const num = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                num.setAttribute('class', 'clock-number');
+                num.setAttribute('x', numX);
+                num.setAttribute('y', numY);
+                num.textContent = i === 0 ? 12 : i;
+                numbers.appendChild(num);
+            }
+        }
+
+        // === État ===
+        const TOTAL_QUESTIONS = 10;
+        let questionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let errors = 0;
+        let currentTime = null;
+
+        // Horaires possibles pour le CE1 : heures pleines, demi, quart, et minutes par 5
+        function generateTime() {
+            const hours = Math.floor(Math.random() * 12) + 1; // 1-12
+            // Niveau de difficulté : choisir minutes parmi : 0, 15, 30, 45 (facile) ou 5/10/20/25/35/40/50/55 (moyen)
+            const options = [0, 0, 0, 15, 30, 30, 45, 5, 10, 20, 25, 35, 40, 50, 55];
+            const minutes = options[Math.floor(Math.random() * options.length)];
+            return { h: hours, m: minutes };
+        }
+
+        function displayClock(time) {
+            // Angle de l'aiguille des heures :
+            // 12h = 0°, 3h = 90°, 6h = 180°, etc.
+            // Et elle avance aussi avec les minutes (30° par heure + 0.5° par minute)
+            const hourAngle = ((time.h % 12) * 30 + time.m * 0.5);
+            const minuteAngle = time.m * 6;
+
+            const hourHand = document.getElementById('hourHand');
+            const minuteHand = document.getElementById('minuteHand');
+
+            // Aiguille pointe vers le haut (12) à 0°, donc on tourne autour du centre
+            // L'aiguille de base va de (100,100) à (100,55) qui est vers le haut
+            hourHand.setAttribute('transform', `rotate(${hourAngle} 100 100)`);
+            minuteHand.setAttribute('transform', `rotate(${minuteAngle} 100 100)`);
+        }
+
+        function formatTime(time) {
+            const h = time.h;
+            const m = time.m.toString().padStart(2, '0');
+            return `${h}h${m}`;
+        }
+
+        function generateWrongTimes(correct, count) {
+            const wrongs = new Set();
+            while (wrongs.size < count) {
+                const wH = ((correct.h + Math.floor(Math.random() * 6) - 3 + 11) % 12) + 1;
+                const minOpts = [0, 15, 30, 45, 5, 10, 20, 25, 35, 40, 50, 55];
+                const wM = minOpts[Math.floor(Math.random() * minOpts.length)];
+                const candidate = formatTime({ h: wH, m: wM });
+                const correctStr = formatTime(correct);
+                if (candidate !== correctStr) wrongs.add(candidate);
+            }
+            return [...wrongs];
+        }
+
+        function nextQuestion() {
+            currentTime = generateTime();
+            displayClock(currentTime);
+
+            document.getElementById('indexValue').textContent = `${questionIndex + 1} / ${TOTAL_QUESTIONS}`;
+
+            const correctStr = formatTime(currentTime);
+            const wrongs = generateWrongTimes(currentTime, 3);
+            const options = [correctStr, ...wrongs];
+            // Mélanger
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+
+            const container = document.getElementById('timeAnswers');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'time-answer-btn';
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(btn, opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(btn, value) {
+            document.querySelectorAll('.time-answer-btn').forEach(b => b.disabled = true);
+            const correctStr = formatTime(currentTime);
+            const flash = document.getElementById('feedbackFlash');
+            flash.className = 'feedback-flash';
+            void flash.offsetWidth;
+
+            if (value === correctStr) {
+                btn.classList.add('correct');
+                score += 15;
+                correctCount++;
+                flash.classList.add('correct');
+                document.getElementById('scoreValue').textContent = score;
+            } else {
+                btn.classList.add('wrong');
+                errors++;
+                flash.classList.add('wrong');
+                document.getElementById('errorsValue').textContent = errors;
+                document.querySelectorAll('.time-answer-btn').forEach(b => {
+                    if (b.textContent === correctStr) b.classList.add('correct');
+                });
+            }
+
+            setTimeout(() => {
+                questionIndex++;
+                if (questionIndex >= TOTAL_QUESTIONS) endGame();
+                else nextQuestion();
+            }, 1100);
+        }
+
+        function startGame() {
+            questionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            errors = 0;
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('playScreen').style.display = 'block';
+            document.getElementById('scoreValue').textContent = 0;
+            document.getElementById('errorsValue').textContent = 0;
+            buildClockFace();
+            nextQuestion();
+        }
+
+        function endGame() {
+            document.getElementById('playScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+
+            const isPerfect = (errors === 0 && correctCount === TOTAL_QUESTIONS);
+            let xpEarned = 10 + Math.floor(score / 3);
+            if (isPerfect) xpEarned += 50;
+
+            document.getElementById('endScore').textContent = score;
+            document.getElementById('endCorrect').textContent = `${correctCount}/${TOTAL_QUESTIONS}`;
+            document.getElementById('endErrors').textContent = errors;
+            document.getElementById('endXp').textContent = `+${xpEarned} XP`;
+
+            let icon, title, subtitle;
+            if (isPerfect) {
+                icon = '🏆'; title = 'Maître du temps !'; subtitle = '10/10 sans aucune erreur !';
+            } else if (correctCount >= 8) {
+                icon = '🌟'; title = 'Excellent !'; subtitle = 'Tu sais bien lire l\'heure !';
+            } else if (correctCount >= 5) {
+                icon = '👏'; title = 'Bien joué !'; subtitle = 'Continue à t\'entraîner !';
+            } else {
+                icon = '🕐'; title = 'À retenter !'; subtitle = 'L\'heure n\'est pas facile, persévère !';
+            }
+            document.getElementById('endIcon').textContent = icon;
+            document.getElementById('endTitle').textContent = title;
+            document.getElementById('endSubtitle').textContent = subtitle;
+
+            AchievementSystem.unlock('first_game');
+            registerGamePlayed('heure_magique', 'educatif');
+            if (isPerfect) {
+                AchievementSystem.unlock('perfect_score');
+                registerPerfectGame('heure_magique');
+            }
+            AchievementSystem.addBonusXp(xpEarned);
+        }
+
+        function registerGamePlayed(gameId, type) {
+            const played = JSON.parse(localStorage.getItem('gamesPlayed') || '[]');
+            if (!played.includes(gameId)) { played.push(gameId); localStorage.setItem('gamesPlayed', JSON.stringify(played)); }
+            const typed = JSON.parse(localStorage.getItem(`gamesPlayed_${type}`) || '[]');
+            if (!typed.includes(gameId)) { typed.push(gameId); localStorage.setItem(`gamesPlayed_${type}`, JSON.stringify(typed)); }
+            if (played.length >= 5) AchievementSystem.unlock('games_5');
+            if (played.length >= 15) AchievementSystem.unlock('games_15');
+            if (played.length >= 30) AchievementSystem.unlock('games_30');
+            const edu = JSON.parse(localStorage.getItem('gamesPlayed_educatif') || '[]');
+            const mini = JSON.parse(localStorage.getItem('gamesPlayed_minijeux') || '[]');
+            if (edu.length >= 10) AchievementSystem.unlock('edu_lover');
+            if (mini.length >= 10) AchievementSystem.unlock('mini_lover');
+            if (edu.length >= 1 && mini.length >= 1) AchievementSystem.unlock('all_rounder');
+        }
+
+        function registerPerfectGame(gameId) {
+            const perfects = JSON.parse(localStorage.getItem('perfectGames') || '[]');
+            if (!perfects.includes(gameId)) { perfects.push(gameId); localStorage.setItem('perfectGames', JSON.stringify(perfects)); }
+            if (perfects.length >= 5) AchievementSystem.unlock('perfect_5');
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('replayBtn').addEventListener('click', startGame);
+    </script>
+</body>
+</html>

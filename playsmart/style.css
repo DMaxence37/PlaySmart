@@ -1,0 +1,418 @@
+/* ============================================
+   PlaySmart - Style principal
+   ============================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --text-color: #f1f5f9;
+    --accent: #667eea;
+    --accent-2: #764ba2;
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    /* Variables boutons (défaut = glass) */
+    --btn-bg: rgba(255, 255, 255, 0.15);
+    --btn-bg-hover: rgba(255, 255, 255, 0.25);
+    --btn-border: 1px solid rgba(255, 255, 255, 0.2);
+    --btn-radius: 15px;
+    --btn-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --btn-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.2);
+    --btn-text-shadow: none;
+    --btn-padding: 18px 50px;
+    --btn-letter-spacing: normal;
+    --btn-backdrop: blur(10px);
+    --btn-text-transform: none;
+    --btn-font-weight: bold;
+    --btn-color: #f1f5f9;
+}
+
+body {
+    font-family: var(--font-family);
+    overflow-x: hidden;
+    min-height: 100vh;
+    color: var(--text-color);
+}
+
+.background {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    transition: background 0.5s ease;
+    background: var(--bg-gradient);
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 80px 20px;
+}
+
+.title {
+    font-size: 3.5rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    text-align: center;
+    animation: fadeInDown 0.8s ease;
+    text-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    color: var(--text-color);
+}
+
+.subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 3rem;
+    text-align: center;
+    opacity: 0.9;
+    animation: fadeInUp 0.8s ease;
+    color: var(--text-color);
+}
+
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.button-group.centered { margin: 0 auto; }
+
+/* ============================================
+   BOUTONS - via variables
+   ============================================ */
+.btn {
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-backdrop);
+    -webkit-backdrop-filter: var(--btn-backdrop);
+    border: var(--btn-border);
+    padding: var(--btn-padding);
+    font-size: 1.2rem;
+    font-weight: var(--btn-font-weight);
+    border-radius: var(--btn-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--btn-shadow);
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    animation: fadeIn 0.5s ease;
+    color: var(--btn-color);
+    text-shadow: var(--btn-text-shadow);
+    letter-spacing: var(--btn-letter-spacing);
+    text-transform: var(--btn-text-transform);
+    font-family: var(--font-family);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn:hover {
+    background: var(--btn-bg-hover);
+    transform: translateY(-5px);
+    box-shadow: var(--btn-shadow-hover);
+}
+
+.btn:active { transform: translateY(-2px); }
+
+.btn-icon { font-size: 1.5rem; }
+.btn-text { flex: 1; }
+
+/* ============================================
+   BOUTON RECOMMANDÉ (badge ⭐)
+   Style global, fonctionne avec tous les styles de boutons et toutes les polices
+   ============================================ */
+.btn.recommended {
+    overflow: visible; /* Important : sinon le badge est coupé */
+    outline: 3px solid #fbbf24;
+    outline-offset: 2px;
+}
+.recommend-badge {
+    position: absolute;
+    top: -14px;
+    right: 15px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1f2937;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.6);
+    border: 2px solid white;
+    white-space: nowrap;
+    animation: badgePulse 2s ease-in-out infinite;
+    z-index: 5;
+    letter-spacing: 0.3px;
+    /* Forcer une police neutre pour éviter les déformations selon la police active */
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    line-height: 1;
+    pointer-events: none;
+}
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+/* ============================================
+   STYLES DE BOUTONS (8) - tous bien différents
+   ============================================ */
+
+/* Style 1 : Verre (Glass - défaut) */
+body[data-btn-style="glass"] {
+    --btn-bg: rgba(255, 255, 255, 0.15);
+    --btn-bg-hover: rgba(255, 255, 255, 0.25);
+    --btn-border: 1px solid rgba(255, 255, 255, 0.3);
+    --btn-radius: 15px;
+    --btn-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --btn-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.2);
+    --btn-backdrop: blur(10px);
+    --btn-color: #f1f5f9;
+}
+
+/* Style 2 : Plein coloré (Solid - vraiment plein, accent fort) */
+body[data-btn-style="solid"] {
+    --btn-bg: #ffffff;
+    --btn-bg-hover: #f1f5f9;
+    --btn-border: none;
+    --btn-radius: 12px;
+    --btn-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    --btn-shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --btn-backdrop: none;
+    --btn-color: #1f2937;
+}
+
+/* Style 3 : Contour seul (Outline - vraiment transparent + bord épais) */
+body[data-btn-style="outline"] {
+    --btn-bg: transparent;
+    --btn-bg-hover: rgba(255, 255, 255, 0.15);
+    --btn-border: 3px solid #ffffff;
+    --btn-radius: 10px;
+    --btn-shadow: none;
+    --btn-shadow-hover: 0 0 25px rgba(255, 255, 255, 0.4);
+    --btn-backdrop: none;
+    --btn-font-weight: 600;
+    --btn-color: #ffffff;
+}
+
+/* Style 4 : Néon (Neumorphism remplacé par néon brillant) */
+body[data-btn-style="neon"] {
+    --btn-bg: rgba(0, 0, 0, 0.5);
+    --btn-bg-hover: rgba(0, 0, 0, 0.7);
+    --btn-border: 2px solid #00f0ff;
+    --btn-radius: 12px;
+    --btn-shadow: 0 0 15px #00f0ff, inset 0 0 15px rgba(0, 240, 255, 0.2);
+    --btn-shadow-hover: 0 0 30px #00f0ff, inset 0 0 25px rgba(0, 240, 255, 0.4);
+    --btn-backdrop: none;
+    --btn-color: #00f0ff;
+    --btn-text-shadow: 0 0 8px #00f0ff;
+}
+
+/* Style 5 : Pilule (Pill - très arrondi + dégradé violet net) */
+body[data-btn-style="pill"] {
+    --btn-bg: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --btn-bg-hover: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    --btn-border: none;
+    --btn-radius: 999px;
+    --btn-shadow: 0 8px 25px rgba(245, 87, 108, 0.5);
+    --btn-shadow-hover: 0 12px 40px rgba(245, 87, 108, 0.7);
+    --btn-padding: 16px 60px;
+    --btn-backdrop: none;
+    --btn-color: #ffffff;
+}
+
+/* Style 6 : 3D (gradient avec relief marqué) */
+body[data-btn-style="3d"] {
+    --btn-bg: linear-gradient(180deg, #5b8def 0%, #3556b5 100%);
+    --btn-bg-hover: linear-gradient(180deg, #6e9bf5 0%, #4567c9 100%);
+    --btn-border: 1px solid #2a4396;
+    --btn-radius: 14px;
+    --btn-shadow: 0 6px 0 #2a4396, 0 10px 20px rgba(0, 0, 0, 0.3);
+    --btn-shadow-hover: 0 8px 0 #2a4396, 0 15px 25px rgba(0, 0, 0, 0.4);
+    --btn-backdrop: none;
+    --btn-color: #ffffff;
+    --btn-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Style 7 : Brutal (carré net + ombre décalée) */
+body[data-btn-style="brutal"] {
+    --btn-bg: #fef08a;
+    --btn-bg-hover: #fde047;
+    --btn-border: 3px solid #000000;
+    --btn-radius: 0px;
+    --btn-shadow: 6px 6px 0 #000000;
+    --btn-shadow-hover: 10px 10px 0 #000000;
+    --btn-backdrop: none;
+    --btn-letter-spacing: 2px;
+    --btn-text-transform: uppercase;
+    --btn-color: #000000;
+    --btn-font-weight: 900;
+}
+
+/* Style 8 : Dégradé arc-en-ciel (Rainbow) */
+body[data-btn-style="rainbow"] {
+    --btn-bg: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+    --btn-bg-hover: linear-gradient(90deg, #ff9ff3, #48dbfb, #feca57, #ff6b6b);
+    --btn-border: none;
+    --btn-radius: 18px;
+    --btn-shadow: 0 8px 25px rgba(255, 107, 107, 0.4), 0 8px 25px rgba(72, 219, 251, 0.3);
+    --btn-shadow-hover: 0 12px 35px rgba(255, 107, 107, 0.5), 0 12px 35px rgba(72, 219, 251, 0.4);
+    --btn-backdrop: none;
+    --btn-color: #ffffff;
+    --btn-text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    --btn-font-weight: 800;
+}
+
+/* ============================================
+   POLICES (8)
+   ============================================ */
+body[data-font="default"] { --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body[data-font="poppins"] { --font-family: 'Poppins', sans-serif; }
+body[data-font="quicksand"] { --font-family: 'Quicksand', sans-serif; }
+body[data-font="comfortaa"] { --font-family: 'Comfortaa', cursive; }
+body[data-font="montserrat"] { --font-family: 'Montserrat', sans-serif; }
+body[data-font="nunito"] { --font-family: 'Nunito', sans-serif; }
+body[data-font="raleway"] { --font-family: 'Raleway', sans-serif; }
+body[data-font="fredoka"] { --font-family: 'Fredoka', sans-serif; }
+
+/* Bouton retour - utilise les MÊMES variables que .btn */
+.back-btn {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-backdrop);
+    -webkit-backdrop-filter: var(--btn-backdrop);
+    border: var(--btn-border);
+    padding: 12px 25px;
+    border-radius: var(--btn-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--btn-shadow);
+    font-size: 1rem;
+    font-weight: var(--btn-font-weight);
+    text-decoration: none;
+    display: inline-block;
+    z-index: 1000;
+    color: var(--btn-color);
+    font-family: var(--font-family);
+    letter-spacing: var(--btn-letter-spacing);
+    text-transform: var(--btn-text-transform);
+    text-shadow: var(--btn-text-shadow);
+}
+
+.back-btn:hover {
+    background: var(--btn-bg-hover);
+    transform: translateX(-5px);
+    box-shadow: var(--btn-shadow-hover);
+}
+
+/* Logo */
+.logo-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.logo-header img {
+    width: 140px;
+    height: 140px;
+    border-radius: 24px;
+    /* Pas de fond noir, on assume que le PNG est cropped */
+    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+}
+
+/* État vide */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeIn 0.8s ease;
+}
+
+.empty-icon {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    animation: bounce 2s infinite;
+}
+
+.empty-state h2 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    color: var(--text-color);
+}
+
+.empty-state p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    opacity: 0.8;
+    color: var(--text-color);
+}
+
+/* About card */
+.about-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 600px;
+    margin: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.8s ease;
+    color: var(--text-color);
+}
+
+.about-card h2 {
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+    color: var(--text-color);
+}
+
+.about-card p {
+    line-height: 1.8;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+
+.about-card hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    margin: 30px 0;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .title { font-size: 2.5rem; }
+    .subtitle { font-size: 1.2rem; }
+    .btn { font-size: 1rem; padding: 15px 30px; }
+    .back-btn {
+        top: 15px; left: 15px;
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+    .logo-header img { width: 110px; height: 110px; }
+}

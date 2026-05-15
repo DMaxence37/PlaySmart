@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlaySmart - Accueil</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="shortcut icon" href="assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Toggle Ma classe / Toutes les classes */
+        .mode-toggle {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 4px;
+            margin: 0 auto 30px;
+            gap: 4px;
+        }
+        .mode-toggle button {
+            padding: 10px 22px;
+            background: transparent;
+            border: none;
+            border-radius: 999px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            opacity: 0.7;
+        }
+        .mode-toggle button:hover { opacity: 1; }
+        .mode-toggle button.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: var(--text-color);
+            opacity: 1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+        .mode-wrapper {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <div class="container">
+        <div class="home-content">
+            <div class="logo-header">
+                <img src="assets/logo.png" alt="PlaySmart">
+            </div>
+            <h1 class="title">✨ Bienvenue sur PlaySmart</h1>
+            <p class="subtitle" id="welcomeSubtitle">Apprendre en s'amusant, c'est possible !</p>
+
+            <div class="mode-wrapper">
+                <div class="mode-toggle" role="tablist" aria-label="Mode d'affichage des jeux">
+                    <button id="modeMine" class="active" data-mode="mine">🎯 Ma classe</button>
+                    <button id="modeAll" data-mode="all">📂 Toutes les classes</button>
+                </div>
+            </div>
+
+            <div class="button-group centered">
+                <a href="#" id="btnEducatif" class="btn">
+                    <span class="btn-icon">📚</span>
+                    <span class="btn-text">Jeux Éducatifs</span>
+                </a>
+                <a href="#" id="btnMinijeux" class="btn">
+                    <span class="btn-icon">🎮</span>
+                    <span class="btn-text">Mini-Jeux</span>
+                </a>
+                <a href="pages/profil.html" class="btn">
+                    <span class="btn-icon">👤</span>
+                    <span class="btn-text">Profil</span>
+                </a>
+                <a href="pages/parametres.html" class="btn">
+                    <span class="btn-icon">⚙️</span>
+                    <span class="btn-text">Paramètres</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="js/greeting.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = 'login.html';
+        }
+
+        const userName = localStorage.getItem('userName') || '';
+        if (userName) {
+            const firstName = userName.split(' ')[0];
+            document.getElementById('welcomeSubtitle').textContent = getGreeting(firstName);
+        }
+
+        // Succès horaires
+        const hour = new Date().getHours();
+        if (hour >= 22 || hour < 2) AchievementSystem.unlock('night_owl');
+        if (hour < 7 && hour >= 5) AchievementSystem.unlock('early_bird');
+
+        // === Toggle mode ===
+        const userLevel = localStorage.getItem('userLevel') || 'primaire';
+        const userClasse = localStorage.getItem('userClasse') || '';
+
+        // Récupérer le mode sauvegardé (défaut : mine)
+        let currentMode = localStorage.getItem('gamesMode') || 'mine';
+
+        function updateMode() {
+            document.getElementById('modeMine').classList.toggle('active', currentMode === 'mine');
+            document.getElementById('modeAll').classList.toggle('active', currentMode === 'all');
+            updateButtons();
+        }
+
+        function updateButtons() {
+            const btnEdu = document.getElementById('btnEducatif');
+            const btnMini = document.getElementById('btnMinijeux');
+
+            if (currentMode === 'mine' && userClasse) {
+                btnEdu.href = `pages/liste-jeux.html?niveau=${userLevel}&type=educatif&classe=${encodeURIComponent(userClasse)}`;
+                btnMini.href = `pages/liste-jeux.html?niveau=${userLevel}&type=minijeux&classe=${encodeURIComponent(userClasse)}`;
+            } else {
+                btnEdu.href = 'pages/educatif.html';
+                btnMini.href = 'pages/minijeux.html';
+            }
+        }
+
+        document.getElementById('modeMine').addEventListener('click', () => {
+            currentMode = 'mine';
+            localStorage.setItem('gamesMode', 'mine');
+            updateMode();
+        });
+        document.getElementById('modeAll').addEventListener('click', () => {
+            currentMode = 'all';
+            localStorage.setItem('gamesMode', 'all');
+            updateMode();
+        });
+
+        updateMode();
+
+        // === Modale de remerciement après les crédits (1ère fois uniquement) ===
+        async function showThankYouModal() {
+            if (localStorage.getItem('creditsShowThankYou') !== 'true') return;
+
+            // On retire le flag immédiatement pour éviter ré-affichage si on rate
+            localStorage.removeItem('creditsShowThankYou');
+
+            // Petite pause pour que la page s'affiche avant le pop-up
+            await new Promise(r => setTimeout(r, 800));
+
+            const message = `Tu as regardé le générique en entier, jusqu'à la fin. Pour moi, ça veut dire beaucoup.
+
+Ce projet, c'est des centaines d'heures, des doutes, et la conviction qu'apprendre peut être beau.
+
+Ton attention en est la plus belle récompense.
+
+— Maxence`;
+
+            await psAlert(message, {
+                title: '✨ Merci d\'être resté',
+                icon: '💜',
+                buttonText: '🏆 Réclamer mon succès'
+            });
+
+            // Débloquer le succès "Jusqu'à la dernière note"
+            AchievementSystem.unlock('last_note');
+        }
+        showThankYouModal();
+    </script>
+</body>
+</html>

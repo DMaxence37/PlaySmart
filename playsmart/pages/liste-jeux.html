@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - Jeux Disponibles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1100px;
+            width: 92%;
+            margin: 0 auto;
+        }
+
+        /* Sur tablette/mobile, réduire le nombre de colonnes pour rester lisible */
+        @media (max-width: 900px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-card-icon { font-size: 3.5rem; margin-bottom: 12px; }
+        .game-card-name { font-size: 1.2rem; font-weight: bold; margin-bottom: 8px; color: var(--text-color); }
+        .game-card-desc { font-size: 0.9rem; opacity: 0.85; line-height: 1.4; color: var(--text-color); }
+        .game-card.available {
+            border-color: rgba(52, 211, 153, 0.5);
+            box-shadow: 0 4px 20px rgba(52, 211, 153, 0.15);
+        }
+        .game-card.available:hover {
+            box-shadow: 0 8px 30px rgba(52, 211, 153, 0.3);
+        }
+        .game-card-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(156, 163, 175, 0.25);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border: 1px solid rgba(156, 163, 175, 0.4);
+        }
+        .game-card-badge.available-badge {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <button class="back-btn" id="backBtn">← Retour</button>
+
+    <div class="container">
+        <h1 class="title" id="pageTitle">Jeux Disponibles</h1>
+        <p class="subtitle">Classe : <span id="classeName"></span></p>
+
+        <div id="content"></div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script src="../js/games-database.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const niveau = params.get('niveau');
+        const type = params.get('type');
+        const classe = decodeURIComponent(params.get('classe'));
+
+        // Bouton retour intelligent :
+        // - Mode "Ma classe" : retour à l'accueil (logique car on a sauté les étapes)
+        // - Mode "Toutes les classes" : retour à la sélection de classe
+        const userClasse = localStorage.getItem('userClasse');
+        const gamesMode = localStorage.getItem('gamesMode') || 'mine';
+        const isOwnClass = (gamesMode === 'mine' && classe === userClasse);
+
+        document.getElementById('backBtn').onclick = () => {
+            if (isOwnClass) {
+                window.location.href = '../index.html';
+            } else {
+                window.location.href = `selection-classe.html?niveau=${niveau}&type=${type}`;
+            }
+        };
+
+        document.getElementById('classeName').textContent = classe;
+        document.getElementById('pageTitle').textContent =
+            type === 'educatif' ? '📘 Jeux Éducatifs' : '🎮 Mini-Jeux';
+
+        const content = document.getElementById('content');
+        const games = window.GAMES_DATABASE[classe]?.[type] || [];
+
+        if (games.length === 0) {
+            const fallbackUrl = `selection-classe.html?niveau=${niveau}&type=${type}`;
+            content.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🎮</div>
+                    <h2>Aucun jeu disponible pour le moment</h2>
+                    <p>Les jeux seront bientôt ajoutés ! 🚀</p>
+                    <a class="btn" href="${fallbackUrl}">← Retour à la sélection</a>
+                </div>
+            `;
+        } else {
+            // Mapping des jeux déjà codés vers leur URL
+            // Structure : pages/jeux/{educatif|minijeux}/{niveau}/{classe}/{game}.html
+            const GAME_URLS = {
+                // Primaire CP - Éducatif
+                'calcul_express': '/pages/jeux/educatif/primaire/cp/calcul-express.html',
+                'chasse_lettres': '/pages/jeux/educatif/primaire/cp/chasse-lettres.html',
+                'memoire_animaux': '/pages/jeux/educatif/primaire/cp/memoire-animaux.html',
+                // Primaire CE1 - Éducatif
+                'calcul_pirate': '/pages/jeux/educatif/primaire/ce1/calcul-pirate.html',
+                'mots_mysteres': '/pages/jeux/educatif/primaire/ce1/mots-mysteres.html',
+                'heure_magique': '/pages/jeux/educatif/primaire/ce1/heure-magique.html'
+            };
+
+            const grid = document.createElement('div');
+            grid.className = 'games-grid';
+            games.forEach(game => {
+                const isAvailable = !!GAME_URLS[game.id];
+                const card = document.createElement('div');
+                card.className = 'game-card' + (isAvailable ? ' available' : '');
+                const badgeHtml = isAvailable
+                    ? '<div class="game-card-badge available-badge">✨ Jouer</div>'
+                    : '<div class="game-card-badge">À venir</div>';
+                card.innerHTML = `
+                    ${badgeHtml}
+                    <div class="game-card-icon">${game.icon}</div>
+                    <div class="game-card-name">${game.name}</div>
+                    <div class="game-card-desc">${game.desc}</div>
+                `;
+                card.onclick = async () => {
+                    const url = GAME_URLS[game.id];
+                    if (url) {
+                        window.location.href = url;
+                    } else {
+                        await psAlert(
+                            `${game.desc}\n\n🚧 Ce jeu sera bientôt disponible !\nQuand il sera prêt, tu gagneras de l'XP en y jouant.`,
+                            { title: game.name, icon: game.icon, buttonText: 'Compris' }
+                        );
+                    }
+                };
+                grid.appendChild(card);
+            });
+            content.appendChild(grid);
+        }
+
+        /*
+         * 🎮 NOTE POUR DÉVELOPPEMENT FUTUR :
+         *
+         * Quand les jeux seront codés, à la fin de chaque partie, appelle :
+         *   AchievementSystem.addBonusXp(montant);
+         *
+         * Exemples de récompenses suggérées :
+         *   - Partie terminée : +10 à +30 XP selon difficulté
+         *   - Score parfait : +50 XP bonus
+         *   - Premier essai gagnant : +20 XP bonus
+         *
+         * Les XP s'ajoutent automatiquement au compteur global et déclenchent
+         * un level-up si nécessaire.
+         */
+    </script>
+</body>
+</html>

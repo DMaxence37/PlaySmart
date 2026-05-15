@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlaySmart - Personnalisation</title>
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .settings-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+            width: 92%;
+        }
+
+        .settings-section h2 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            text-align: center;
+            color: var(--text-color);
+        }
+        .section-hint {
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.75;
+            margin-bottom: 18px;
+            color: var(--text-color);
+        }
+
+        .setting-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: var(--text-color);
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.3);
+            transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 26px; width: 26px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #fbbf24; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* === Grille fonds === */
+        .background-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .background-option {
+            aspect-ratio: 16/9;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .background-option:hover { transform: scale(1.05); }
+        .background-option.selected {
+            border-color: white;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+        }
+        .background-option span {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            color: white;
+        }
+
+        /* === Grille styles de boutons (juste les noms) === */
+        .styles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        .style-card {
+            padding: 22px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid transparent;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+        }
+        .style-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .style-card.selected {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+        }
+        .style-card-emoji {
+            display: block;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        /* === Grille polices === */
+        .fonts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .font-option {
+            padding: 18px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+        }
+        .font-option:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.1); }
+        .font-option.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+        .font-preview { font-size: 2rem; font-weight: bold; margin-bottom: 5px; }
+        .font-name { font-size: 0.85rem; opacity: 0.9; }
+
+        .live-hint {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin: 0 auto 20px;
+            max-width: 800px;
+            width: 92%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="parametres.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title">🎨 Personnalisation</h1>
+        <p class="subtitle">Personnalisez votre expérience PlaySmart</p>
+
+        <div class="live-hint">
+            ✨ Tous les changements s'appliquent <strong>immédiatement</strong>, sur toute l'application !
+        </div>
+
+        <!-- Thème -->
+        <div class="settings-section">
+            <h2>🌓 Thème</h2>
+            <p class="section-hint">Clair ou sombre, à toi de voir</p>
+            <div class="setting-item">
+                <div class="toggle-switch">
+                    <span>☀️ Clair</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>🌙 Sombre</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fond d'écran -->
+        <div class="settings-section">
+            <h2>🖼️ Fond d'écran</h2>
+            <p class="section-hint">8 paires de fonds (clair/sombre)</p>
+            <div class="background-grid" id="backgroundGrid"></div>
+        </div>
+
+        <!-- Style des boutons -->
+        <div class="settings-section">
+            <h2>🎨 Style des boutons</h2>
+            <p class="section-hint">Clique sur un style — tous les boutons changent instantanément</p>
+            <div class="styles-grid" id="buttonStylesGrid"></div>
+        </div>
+
+        <!-- Police -->
+        <div class="settings-section">
+            <h2>🔤 Police de caractères</h2>
+            <p class="section-hint">8 polices au choix — le texte change instantanément</p>
+            <div class="fonts-grid" id="fontsGrid"></div>
+        </div>
+
+        <!-- Réinitialiser les personnalisations -->
+        <div class="settings-section" style="background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3);">
+            <h2>🔄 Réinitialiser les personnalisations</h2>
+            <p class="section-hint">Remettre le thème, le fond, le style de boutons et la police par défaut</p>
+            <div style="text-align: center; margin-top: 15px;">
+                <button id="resetPersoBtn" style="
+                    padding: 14px 30px;
+                    background: rgba(251, 191, 36, 0.4);
+                    color: var(--text-color);
+                    border: 1px solid rgba(251, 191, 36, 0.7);
+                    border-radius: 10px;
+                    font-size: 1rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    font-family: inherit;
+                ">
+                    🔄 Tout remettre par défaut
+                </button>
+                <p style="margin-top: 12px; font-size: 0.8rem; opacity: 0.75; color: var(--text-color);">
+                    ⚠️ Tes succès et XP ne seront pas effacés, seulement l'apparence.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script type="module">
+        import { FirebaseAPI } from '../js/firebase-config.js';
+
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        const { BACKGROUND_PAIRS, BUTTON_STYLES, FONTS } = window.PLAYSMART_OPTIONS;
+
+        let currentDarkMode = localStorage.getItem('darkMode') === 'true';
+        let currentBtnStyle = localStorage.getItem('buttonStyle') || 'glass';
+        let currentFont = localStorage.getItem('fontFamily') || 'default';
+
+        document.getElementById('themeToggle').checked = currentDarkMode;
+
+        async function syncSettings() {
+            if (window.FirebaseAPI && window.FirebaseAPI.isReady()) {
+                const user = window.FirebaseAPI.getCurrentUser();
+                if (user) {
+                    await window.FirebaseAPI.saveUserData(user.uid, {
+                        settings: {
+                            backgroundId: localStorage.getItem('backgroundId'),
+                            backgroundGradient: localStorage.getItem('backgroundGradient'),
+                            backgroundPairIndex: localStorage.getItem('backgroundPairIndex'),
+                            darkMode: localStorage.getItem('darkMode'),
+                            buttonStyle: localStorage.getItem('buttonStyle'),
+                            fontFamily: localStorage.getItem('fontFamily')
+                        },
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            }
+        }
+
+        function trackTry(key, value) {
+            const data = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!data.includes(value)) {
+                data.push(value);
+                localStorage.setItem(key, JSON.stringify(data));
+            }
+            return data.length;
+        }
+
+        function checkFullCustom() {
+            if (
+                localStorage.getItem('darkMode') !== null &&
+                localStorage.getItem('backgroundId') &&
+                localStorage.getItem('buttonStyle') &&
+                localStorage.getItem('fontFamily')
+            ) {
+                AchievementSystem.unlock('full_custom');
+            }
+        }
+
+        // === Fonds d'écran ===
+        function renderBackgrounds() {
+            const grid = document.getElementById('backgroundGrid');
+            const mode = currentDarkMode ? 'dark' : 'light';
+            const currentBgId = localStorage.getItem('backgroundId');
+            grid.innerHTML = '';
+
+            BACKGROUND_PAIRS.forEach((pair, index) => {
+                const bg = pair[mode];
+                const div = document.createElement('div');
+                div.className = 'background-option' + (bg.id === currentBgId ? ' selected' : '');
+                div.style.background = bg.color;
+                div.innerHTML = `<span>${bg.name}</span>`;
+                div.onclick = () => selectBackground(index);
+                grid.appendChild(div);
+            });
+        }
+
+        function selectBackground(pairIndex) {
+            const mode = currentDarkMode ? 'dark' : 'light';
+            const bg = BACKGROUND_PAIRS[pairIndex][mode];
+            localStorage.setItem('backgroundId', bg.id);
+            localStorage.setItem('backgroundGradient', bg.color);
+            localStorage.setItem('backgroundPairIndex', pairIndex.toString());
+            document.getElementById('background').style.background = bg.color;
+            renderBackgrounds();
+
+            const tried = trackTry('triedBackgrounds', bg.id);
+            if (tried >= 4) AchievementSystem.unlock('bg_collector');
+            if (tried >= 16) AchievementSystem.unlock('bg_master');
+            checkFullCustom();
+            syncSettings();
+        }
+
+        // === Thème ===
+        document.getElementById('themeToggle').addEventListener('change', (e) => {
+            currentDarkMode = e.target.checked;
+            localStorage.setItem('darkMode', currentDarkMode.toString());
+
+            const pairIndex = parseInt(localStorage.getItem('backgroundPairIndex')) || 0;
+            selectBackground(pairIndex);
+
+            AchievementSystem.unlock('first_theme');
+            checkFullCustom();
+            syncSettings();
+        });
+
+        // === Styles de boutons (application immédiate) ===
+        const styleEmojis = {
+            glass: '🪟', solid: '⬜', outline: '🔲', neon: '💡',
+            pill: '💊', '3d': '🎲', brutal: '⚡', rainbow: '🌈'
+        };
+
+        function renderButtonStyles() {
+            const grid = document.getElementById('buttonStylesGrid');
+            grid.innerHTML = '';
+            BUTTON_STYLES.forEach(style => {
+                const div = document.createElement('button');
+                div.className = 'style-card' + (style.id === currentBtnStyle ? ' selected' : '');
+                div.innerHTML = `
+                    <span class="style-card-emoji">${styleEmojis[style.id] || '🎨'}</span>
+                    ${style.name}
+                `;
+                div.onclick = () => selectButtonStyle(style.id);
+                grid.appendChild(div);
+            });
+        }
+
+        function selectButtonStyle(styleId) {
+            currentBtnStyle = styleId;
+            localStorage.setItem('buttonStyle', styleId);
+            // ICI : application IMMÉDIATE sur la page courante
+            document.body.setAttribute('data-btn-style', styleId);
+            renderButtonStyles();
+
+            const tried = trackTry('triedButtonStyles', styleId);
+            AchievementSystem.unlock('btn_style');
+            if (tried >= BUTTON_STYLES.length) AchievementSystem.unlock('all_btn_styles');
+            checkFullCustom();
+            syncSettings();
+        }
+
+        // === Polices (application immédiate) ===
+        function getFontFamily(id) {
+            const map = {
+                default: "'Segoe UI', Tahoma, sans-serif",
+                poppins: "'Poppins', sans-serif",
+                quicksand: "'Quicksand', sans-serif",
+                comfortaa: "'Comfortaa', cursive",
+                montserrat: "'Montserrat', sans-serif",
+                nunito: "'Nunito', sans-serif",
+                raleway: "'Raleway', sans-serif",
+                fredoka: "'Fredoka', sans-serif"
+            };
+            return map[id] || map.default;
+        }
+
+        function renderFonts() {
+            const grid = document.getElementById('fontsGrid');
+            grid.innerHTML = '';
+            FONTS.forEach(font => {
+                const div = document.createElement('div');
+                div.className = 'font-option' + (font.id === currentFont ? ' selected' : '');
+                div.style.fontFamily = getFontFamily(font.id);
+                div.innerHTML = `
+                    <div class="font-preview">${font.preview}</div>
+                    <div class="font-name">${font.name}</div>
+                `;
+                div.onclick = () => selectFont(font.id);
+                grid.appendChild(div);
+            });
+        }
+
+        function selectFont(fontId) {
+            currentFont = fontId;
+            localStorage.setItem('fontFamily', fontId);
+            // Application IMMÉDIATE
+            document.body.setAttribute('data-font', fontId);
+            renderFonts();
+
+            const tried = trackTry('triedFonts', fontId);
+            AchievementSystem.unlock('font_change');
+            if (tried >= FONTS.length) AchievementSystem.unlock('all_fonts');
+            checkFullCustom();
+            syncSettings();
+        }
+
+        // Init
+        renderBackgrounds();
+        renderButtonStyles();
+        renderFonts();
+
+        // === Réinitialiser les personnalisations ===
+        document.getElementById('resetPersoBtn').addEventListener('click', async () => {
+            const ok = await psConfirm(
+                'Cela va remettre le thème, le fond, le style de boutons et la police par défaut.\n\nTes succès et XP seront conservés.',
+                { title: 'Réinitialiser les personnalisations ?', icon: '🔄', confirmText: 'Tout remettre par défaut' }
+            );
+            if (!ok) return;
+
+            // Supprimer uniquement les clés de personnalisation
+            const keysToRemove = [
+                'darkMode', 'backgroundId', 'backgroundGradient', 'backgroundPairIndex',
+                'buttonStyle', 'fontFamily',
+                'triedBackgrounds', 'triedButtonStyles', 'triedFonts'
+            ];
+            keysToRemove.forEach(k => localStorage.removeItem(k));
+
+            await syncSettings();
+
+            await psAlert('Personnalisations réinitialisées !', {
+                title: 'C\'est fait', icon: '✅', buttonText: 'Top !'
+            });
+            location.reload();
+        });
+    </script>
+</body>
+</html>

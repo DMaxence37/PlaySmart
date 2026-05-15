@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - Sélection Classe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="../index.html" id="backBtn" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title" id="levelTitle">Choisissez votre classe</h1>
+        <p class="subtitle" id="levelSubtitle">Sélectionnez votre niveau scolaire</p>
+
+        <div class="button-group centered" id="classButtons"></div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/levels.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script>
+        (function init() {
+            // Sécurité auth
+            if (!localStorage.getItem('userType')) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            // Sécurité levels chargé
+            if (!window.PLAYSMART_LEVELS) {
+                console.error('PLAYSMART_LEVELS non chargé');
+                document.getElementById('levelTitle').textContent = '⚠️ Erreur';
+                document.getElementById('levelSubtitle').textContent = 'Recharge la page (Ctrl+F5)';
+                return;
+            }
+
+            const { CLASSES_BY_LEVEL, LEVEL_LABELS, LEVEL_EMOJIS } = window.PLAYSMART_LEVELS;
+
+            const params = new URLSearchParams(window.location.search);
+            const niveau = params.get('niveau');
+            const type = params.get('type');
+
+            // Sécurité paramètres URL
+            if (!niveau || !CLASSES_BY_LEVEL[niveau]) {
+                document.getElementById('levelTitle').textContent = '⚠️ Niveau invalide';
+                document.getElementById('levelSubtitle').textContent = 'Retour à la sélection';
+                setTimeout(() => { window.location.href = '../index.html'; }, 1500);
+                return;
+            }
+
+            // Bouton retour intelligent : vers educatif.html ou minijeux.html
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.href = type === 'minijeux' ? 'minijeux.html' : 'educatif.html';
+            }
+
+            const userClasse = localStorage.getItem('userClasse');
+            const userLevel = localStorage.getItem('userLevel');
+
+            // Titre dynamique
+            const niveauLabel = niveau.charAt(0).toUpperCase() + niveau.slice(1);
+            document.getElementById('levelTitle').textContent =
+                `${LEVEL_EMOJIS[niveau] || ''} ${niveauLabel}`;
+            document.getElementById('levelSubtitle').textContent =
+                type === 'educatif' ? 'Choisis ta classe pour les jeux éducatifs' : 'Choisis ta classe pour les mini-jeux';
+
+            // Génération des classes
+            const container = document.getElementById('classButtons');
+            CLASSES_BY_LEVEL[niveau].forEach(classe => {
+                const link = document.createElement('a');
+                link.href = `liste-jeux.html?niveau=${niveau}&type=${type}&classe=${encodeURIComponent(classe)}`;
+                link.className = 'btn';
+
+                const isRecommended = (userLevel === niveau && userClasse === classe);
+                if (isRecommended) {
+                    link.classList.add('recommended');
+                    link.innerHTML = `<span class="btn-text">${classe}</span><span class="recommend-badge">⭐ Recommandé</span>`;
+                } else {
+                    link.innerHTML = `<span class="btn-text">${classe}</span>`;
+                }
+                container.appendChild(link);
+            });
+
+            if (window.AchievementSystem) {
+                AchievementSystem.unlock('class_selected');
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <title>Mots Mystères - PlaySmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/css/games.css">
+    <style>
+        .word-clue {
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: var(--text-color);
+            opacity: 0.9;
+            font-style: italic;
+        }
+        .word-clue .clue-emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .word-zone {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+            min-height: 80px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+        }
+        .letter-tile {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            user-select: none;
+        }
+        .letter-tile:hover:not(.placed) {
+            transform: translateY(-4px) scale(1.05);
+            background: rgba(251, 191, 36, 0.3);
+            border-color: #fbbf24;
+        }
+        .letter-tile.placed {
+            background: rgba(52, 211, 153, 0.3);
+            border-color: #10b981;
+            cursor: pointer;
+        }
+        .letter-tile.empty {
+            background: rgba(0, 0, 0, 0.2);
+            border-style: dashed;
+            color: rgba(255, 255, 255, 0.2);
+        }
+        .word-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .word-action-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .word-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        @media (max-width: 500px) {
+            .letter-tile { width: 45px; height: 45px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="back-btn">← Retour</a>
+
+    <div class="game-container">
+        <div class="game-title-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="game-icon">🔡</span>
+                <div>
+                    <div class="game-name">Mots Mystères</div>
+                    <div class="game-info">CE1 · Vocabulaire</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area" id="introScreen">
+            <div class="game-intro">
+                <h2>🔡 Mots Mystères</h2>
+                <p>Remets les lettres dans le bon ordre pour découvrir le mot caché !</p>
+                <div class="game-rules">
+                    <strong>📜 Règles :</strong><br>
+                    • <strong>10 mots</strong> à deviner 🔍<br>
+                    • Un indice et une image t'aident<br>
+                    • Clique sur les lettres pour les placer dans l'ordre<br>
+                    • Mot juste = <strong>+20 points</strong> ✅<br>
+                    • Sans aide = bonus 🏆
+                </div>
+                <button class="game-btn game-btn-primary" id="startBtn">▶️ Commencer</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="playScreen" style="display: none;">
+            <div class="game-stats-row">
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Mot</div>
+                    <div class="game-stat-value" id="wordIndex">1 / 10</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Score</div>
+                    <div class="game-stat-value" id="scoreValue">0</div>
+                </div>
+                <div class="game-stat-card">
+                    <div class="game-stat-label">Réussis</div>
+                    <div class="game-stat-value" id="correctValue">0</div>
+                </div>
+            </div>
+
+            <div class="word-clue" id="clueDisplay">
+                <span class="clue-emoji">🐱</span>
+                <span class="clue-text">Animal domestique qui ronronne</span>
+            </div>
+
+            <!-- Zone où le mot se construit -->
+            <div class="word-zone" id="answerZone"></div>
+
+            <!-- Tuiles de lettres disponibles -->
+            <div class="word-zone" id="lettersPool"></div>
+
+            <div class="word-actions">
+                <button class="word-action-btn" id="hintBtn">💡 Indice (−5 pts)</button>
+                <button class="word-action-btn" id="resetBtn">🔄 Recommencer</button>
+                <button class="word-action-btn" id="skipBtn">⏭️ Passer</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="endScreen" style="display: none;">
+            <div class="game-end">
+                <div class="game-end-icon" id="endIcon">🎉</div>
+                <h2 class="game-end-title" id="endTitle">Bien joué !</h2>
+                <p class="game-end-subtitle" id="endSubtitle"></p>
+                <div class="game-end-stats">
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endScore">0</div>
+                        <div class="game-end-stat-label">Score</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endCorrect">0</div>
+                        <div class="game-end-stat-label">Mots trouvés</div>
+                    </div>
+                    <div class="game-end-stat">
+                        <div class="game-end-stat-value" id="endHints">0</div>
+                        <div class="game-end-stat-label">Indices utilisés</div>
+                    </div>
+                </div>
+                <div class="game-end-xp" id="endXp">+0 XP</div>
+                <div class="game-actions">
+                    <button class="game-btn game-btn-primary" id="replayBtn">🔄 Rejouer</button>
+                    <a href="/pages/liste-jeux.html?niveau=primaire&type=educatif&classe=CE1" class="game-btn">📚 Autres jeux</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-flash" id="feedbackFlash"></div>
+
+    <script src="/script.js"></script>
+    <script src="/js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '/login.html';
+        }
+
+        // Banque de mots adaptés au CE1
+        const WORD_BANK = [
+            { word: 'CHAT', emoji: '🐱', clue: 'Animal domestique qui ronronne' },
+            { word: 'CHIEN', emoji: '🐶', clue: 'Le meilleur ami de l\'homme' },
+            { word: 'POMME', emoji: '🍎', clue: 'Fruit rouge ou vert très commun' },
+            { word: 'SOLEIL', emoji: '☀️', clue: 'Brille dans le ciel le jour' },
+            { word: 'LUNE', emoji: '🌙', clue: 'Brille dans le ciel la nuit' },
+            { word: 'ARBRE', emoji: '🌳', clue: 'Grande plante avec des feuilles' },
+            { word: 'FLEUR', emoji: '🌸', clue: 'Pousse au printemps, sent bon' },
+            { word: 'MAISON', emoji: '🏠', clue: 'Là où on habite' },
+            { word: 'BATEAU', emoji: '⛵', clue: 'Flotte sur l\'eau' },
+            { word: 'OISEAU', emoji: '🐦', clue: 'Vole dans le ciel et a des ailes' },
+            { word: 'POISSON', emoji: '🐟', clue: 'Vit dans l\'eau, a des nageoires' },
+            { word: 'LIVRE', emoji: '📚', clue: 'On le lit, plein de mots' },
+            { word: 'ECOLE', emoji: '🏫', clue: 'Là où on apprend' },
+            { word: 'PIANO', emoji: '🎹', clue: 'Instrument de musique à touches' },
+            { word: 'BANANE', emoji: '🍌', clue: 'Fruit jaune en forme de croissant' },
+            { word: 'GATEAU', emoji: '🎂', clue: 'On le mange aux anniversaires' },
+            { word: 'CHEVAL', emoji: '🐴', clue: 'Animal sur lequel on peut monter' },
+            { word: 'CAMION', emoji: '🚚', clue: 'Gros véhicule qui transporte' },
+            { word: 'NUAGE', emoji: '☁️', clue: 'Blanc, dans le ciel' },
+            { word: 'TIGRE', emoji: '🐯', clue: 'Grand chat sauvage à rayures' }
+        ];
+
+        const TOTAL_WORDS = 10;
+        let words = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let hintsUsed = 0;
+        let currentWord = null;
+        let placedLetters = []; // tableau d'indices dans le pool, ou null
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startWord() {
+            currentWord = words[currentIndex];
+            const letters = currentWord.word.split('');
+            const shuffledLetters = shuffle(letters);
+
+            // S'assurer que le mot mélangé est différent du mot d'origine
+            if (shuffledLetters.join('') === currentWord.word && letters.length > 1) {
+                // Permuter 2 lettres
+                [shuffledLetters[0], shuffledLetters[1]] = [shuffledLetters[1], shuffledLetters[0]];
+            }
+
+            document.getElementById('wordIndex').textContent = `${currentIndex + 1} / ${TOTAL_WORDS}`;
+            document.getElementById('clueDisplay').innerHTML = `
+                <span class="clue-emoji">${currentWord.emoji}</span>
+                <span class="clue-text">${currentWord.clue}</span>
+            `;
+
+            // Construire la zone de réponse (vide au début)
+            const answerZone = document.getElementById('answerZone');
+            answerZone.innerHTML = '';
+            placedLetters = [];
+            for (let i = 0; i < letters.length; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'letter-tile empty';
+                tile.dataset.position = i;
+                tile.textContent = '_';
+                tile.onclick = () => removeLetter(i);
+                answerZone.appendChild(tile);
+            }
+
+            // Construire le pool de lettres mélangées
+            const lettersPool = document.getElementById('lettersPool');
+            lettersPool.innerHTML = '';
+            shuffledLetters.forEach((letter, idx) => {
+                const tile = document.createElement('div');
+                tile.className = 'letter-tile';
+                tile.textContent = letter;
+                tile.dataset.poolIdx = idx;
+                tile.onclick = () => placeLetter(tile, letter, idx);
+                lettersPool.appendChild(tile);
+            });
+        }
+
+        function placeLetter(tile, letter, poolIdx) {
+            if (tile.classList.contains('placed')) return;
+            // Trouver la prochaine position vide
+            const answerZone = document.getElementById('answerZone');
+            const slots = answerZone.querySelectorAll('.letter-tile');
+            for (let i = 0; i < slots.length; i++) {
+                if (placedLetters[i] === undefined) {
+                    slots[i].classList.remove('empty');
+                    slots[i].classList.add('placed');
+                    slots[i].textContent = letter;
+                    placedLetters[i] = poolIdx;
+                    tile.classList.add('placed');
+                    tile.style.visibility = 'hidden';
+                    checkComplete();
+                    return;
+                }
+            }
+        }
+
+        function removeLetter(position) {
+            if (placedLetters[position] === undefined) return;
+            const poolIdx = placedLetters[position];
+            const answerZone = document.getElementById('answerZone');
+            const slot = answerZone.querySelectorAll('.letter-tile')[position];
+            slot.classList.remove('placed');
+            slot.classList.add('empty');
+            slot.textContent = '_';
+            placedLetters[position] = undefined;
+
+            const poolTile = document.querySelector(`#lettersPool .letter-tile[data-pool-idx="${poolIdx}"]`);
+            if (poolTile) {
+                poolTile.classList.remove('placed');
+                poolTile.style.visibility = 'visible';
+            }
+        }
+
+        function checkComplete() {
+            // Si toutes les positions sont remplies
+            if (placedLetters.filter(x => x !== undefined).length !== currentWord.word.length) return;
+
+            const proposed = Array.from(document.getElementById('answerZone').children)
+                .map(t => t.textContent).join('');
+
+            const flash = document.getElementById('feedbackFlash');
+            flash.className = 'feedback-flash';
+            void flash.offsetWidth;
+
+            if (proposed === currentWord.word) {
+                // Bonne réponse
+                score += 20;
+                correctCount++;
+                flash.classList.add('correct');
+                document.getElementById('scoreValue').textContent = score;
+                document.getElementById('correctValue').textContent = correctCount;
+
+                document.querySelectorAll('#answerZone .letter-tile').forEach(t => {
+                    t.style.background = 'linear-gradient(135deg, #34d399, #10b981)';
+                    t.style.color = 'white';
+                });
+
+                setTimeout(nextWord, 1100);
+            } else {
+                // Mauvaise réponse : on signale et on reset les lettres
+                flash.classList.add('wrong');
+                document.querySelectorAll('#answerZone .letter-tile').forEach(t => {
+                    t.style.background = 'linear-gradient(135deg, #f87171, #ef4444)';
+                    t.style.color = 'white';
+                });
+                setTimeout(() => {
+                    document.querySelectorAll('#answerZone .letter-tile').forEach(t => {
+                        t.style.background = '';
+                        t.style.color = '';
+                    });
+                    // Reset complet
+                    for (let i = 0; i < placedLetters.length; i++) {
+                        if (placedLetters[i] !== undefined) removeLetter(i);
+                    }
+                }, 800);
+            }
+        }
+
+        function nextWord() {
+            currentIndex++;
+            if (currentIndex >= TOTAL_WORDS) {
+                endGame();
+            } else {
+                startWord();
+            }
+        }
+
+        function useHint() {
+            // Révèle 1 lettre dans la bonne position et la verrouille
+            const slots = document.getElementById('answerZone').querySelectorAll('.letter-tile');
+            for (let i = 0; i < currentWord.word.length; i++) {
+                if (slots[i].textContent !== currentWord.word[i]) {
+                    // Si quelque chose est dans ce slot, on le remet dans le pool
+                    if (placedLetters[i] !== undefined) removeLetter(i);
+                    // Trouver une lettre disponible dans le pool
+                    const needed = currentWord.word[i];
+                    const poolTiles = document.querySelectorAll('#lettersPool .letter-tile');
+                    for (const pt of poolTiles) {
+                        if (pt.textContent === needed && !pt.classList.contains('placed')) {
+                            placeLetter(pt, needed, parseInt(pt.dataset.poolIdx, 10));
+                            break;
+                        }
+                    }
+                    score = Math.max(0, score - 5);
+                    document.getElementById('scoreValue').textContent = score;
+                    hintsUsed++;
+                    return;
+                }
+            }
+        }
+
+        function resetCurrent() {
+            for (let i = 0; i < placedLetters.length; i++) {
+                if (placedLetters[i] !== undefined) removeLetter(i);
+            }
+        }
+
+        function skipWord() {
+            nextWord();
+        }
+
+        function startGame() {
+            words = shuffle(WORD_BANK).slice(0, TOTAL_WORDS);
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            hintsUsed = 0;
+
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('playScreen').style.display = 'block';
+            document.getElementById('scoreValue').textContent = 0;
+            document.getElementById('correctValue').textContent = 0;
+
+            startWord();
+        }
+
+        function endGame() {
+            document.getElementById('playScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+
+            const isPerfect = (correctCount === TOTAL_WORDS && hintsUsed === 0);
+            let xpEarned = 10 + score / 4 | 0;
+            if (correctCount === TOTAL_WORDS) xpEarned += 20;
+            if (isPerfect) xpEarned += 50;
+
+            document.getElementById('endScore').textContent = score;
+            document.getElementById('endCorrect').textContent = `${correctCount}/${TOTAL_WORDS}`;
+            document.getElementById('endHints').textContent = hintsUsed;
+            document.getElementById('endXp').textContent = `+${xpEarned} XP`;
+
+            let icon, title, subtitle;
+            if (isPerfect) {
+                icon = '🏆'; title = 'Parfait !'; subtitle = '10 mots sans aucun indice !';
+            } else if (correctCount === TOTAL_WORDS) {
+                icon = '🎉'; title = 'Tous trouvés !'; subtitle = `Bravo, tu as deviné les 10 mots !`;
+            } else if (correctCount >= 7) {
+                icon = '🌟'; title = 'Bien joué !'; subtitle = 'Belle performance !';
+            } else {
+                icon = '👏'; title = 'Pas mal !'; subtitle = 'Continue à t\'entraîner !';
+            }
+            document.getElementById('endIcon').textContent = icon;
+            document.getElementById('endTitle').textContent = title;
+            document.getElementById('endSubtitle').textContent = subtitle;
+
+            AchievementSystem.unlock('first_game');
+            registerGamePlayed('mots_mysteres', 'educatif');
+            if (isPerfect) {
+                AchievementSystem.unlock('perfect_score');
+                registerPerfectGame('mots_mysteres');
+            }
+            AchievementSystem.addBonusXp(xpEarned);
+        }
+
+        function registerGamePlayed(gameId, type) {
+            const played = JSON.parse(localStorage.getItem('gamesPlayed') || '[]');
+            if (!played.includes(gameId)) { played.push(gameId); localStorage.setItem('gamesPlayed', JSON.stringify(played)); }
+            const typed = JSON.parse(localStorage.getItem(`gamesPlayed_${type}`) || '[]');
+            if (!typed.includes(gameId)) { typed.push(gameId); localStorage.setItem(`gamesPlayed_${type}`, JSON.stringify(typed)); }
+            if (played.length >= 5) AchievementSystem.unlock('games_5');
+            if (played.length >= 15) AchievementSystem.unlock('games_15');
+            if (played.length >= 30) AchievementSystem.unlock('games_30');
+            const edu = JSON.parse(localStorage.getItem('gamesPlayed_educatif') || '[]');
+            const mini = JSON.parse(localStorage.getItem('gamesPlayed_minijeux') || '[]');
+            if (edu.length >= 10) AchievementSystem.unlock('edu_lover');
+            if (mini.length >= 10) AchievementSystem.unlock('mini_lover');
+            if (edu.length >= 1 && mini.length >= 1) AchievementSystem.unlock('all_rounder');
+        }
+
+        function registerPerfectGame(gameId) {
+            const perfects = JSON.parse(localStorage.getItem('perfectGames') || '[]');
+            if (!perfects.includes(gameId)) { perfects.push(gameId); localStorage.setItem('perfectGames', JSON.stringify(perfects)); }
+            if (perfects.length >= 5) AchievementSystem.unlock('perfect_5');
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('replayBtn').addEventListener('click', startGame);
+        document.getElementById('hintBtn').addEventListener('click', useHint);
+        document.getElementById('resetBtn').addEventListener('click', resetCurrent);
+        document.getElementById('skipBtn').addEventListener('click', skipWord);
+    </script>
+</body>
+</html>

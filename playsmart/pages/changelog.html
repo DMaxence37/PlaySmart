@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - Notes de mise à jour</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* === Header avec stats === */
+        .changelog-header {
+            max-width: 1000px;
+            width: 92%;
+            margin: 0 auto 25px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            .changelog-header { grid-template-columns: 1fr; gap: 12px; }
+        }
+        .stat-mini {
+            padding: 10px;
+        }
+        .stat-mini-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+        .stat-mini-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            color: var(--text-color);
+            margin-top: 6px;
+        }
+
+        /* === Barre de filtres + recherche === */
+        .toolbar {
+            max-width: 1000px;
+            width: 92%;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+        .search-input::placeholder { color: rgba(241, 245, 249, 0.4); }
+        .search-input:focus {
+            outline: none;
+            border-color: #fbbf24;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-pill {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .filter-pill:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+        }
+        .filter-pill.active {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1f2937;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.4);
+        }
+
+        /* === Timeline === */
+        .timeline {
+            max-width: 1000px;
+            width: 92%;
+            margin: 0 auto;
+            position: relative;
+            padding: 20px 0 60px;
+        }
+
+        /* Ligne verticale qui se remplit au scroll */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            width: 3px;
+            height: var(--scroll-progress, 0%);
+            background: linear-gradient(180deg, #fbbf24, #f59e0b);
+            border-radius: 3px;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+            transition: height 0.1s ease;
+        }
+
+        @media (max-width: 700px) {
+            .timeline::before, .timeline::after {
+                left: 18px;
+                width: 2px;
+            }
+        }
+
+        /* Version */
+        .version-block {
+            position: relative;
+            margin: 40px 0;
+            padding-left: 70px;
+            animation: slideIn 0.6s ease backwards;
+        }
+        @media (max-width: 700px) {
+            .version-block { padding-left: 45px; }
+        }
+        .version-block.hidden-by-search { display: none; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Point de la timeline */
+        .version-dot {
+            position: absolute;
+            left: 21px;
+            top: 22px;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+            border: 3px solid rgba(15, 23, 42, 0.8);
+            z-index: 2;
+        }
+        .version-dot.current {
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.6); transform: scale(1); }
+            50% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.9); transform: scale(1.15); }
+        }
+        @media (max-width: 700px) {
+            .version-dot { left: 10px; width: 18px; height: 18px; top: 20px; }
+        }
+
+        /* Header de version */
+        .version-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .version-header:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .version-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .version-date {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: var(--text-color);
+        }
+        .version-tag {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .tag-current { background: linear-gradient(135deg, #34d399, #10b981); color: white; }
+        .tag-old { background: rgba(156, 163, 175, 0.3); color: var(--text-color); }
+
+        /* Badge "Nouveau depuis ta dernière visite" */
+        .new-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1f2937;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            animation: badgePulse 2s ease-in-out infinite;
+            margin-left: 8px;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Grille des features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+        .feature-card.hidden-by-filter { display: none; }
+        .feature-card.hidden-by-search { display: none; }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        .feature-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 6px;
+        }
+        .feature-desc {
+            font-size: 0.88rem;
+            opacity: 0.85;
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        /* Catégorie en haut du feature */
+        .feature-category {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        /* Aucun résultat */
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.6;
+            color: var(--text-color);
+            font-style: italic;
+            display: none;
+        }
+        .no-results.visible { display: block; }
+
+        /* === Easter egg : titre cliquable === */
+        .title.egg-active {
+            cursor: pointer;
+            user-select: none;
+        }
+        .title.egg-found {
+            animation: eggReveal 1s ease;
+        }
+        @keyframes eggReveal {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.1) rotate(2deg); }
+            60% { transform: scale(1.05) rotate(-1deg); }
+            100% { transform: scale(1); }
+        }
+
+        /* Petit indicateur de clics (caché par défaut) */
+        .egg-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fbbf24;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            font-family: monospace;
+            z-index: 1000;
+        }
+        .egg-counter.visible { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="parametres.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title egg-active" id="changelogTitle">📌 Notes de mise à jour</h1>
+        <p class="subtitle">Historique des versions de PlaySmart</p>
+
+        <!-- Stats globales -->
+        <div class="changelog-header">
+            <div class="stat-mini">
+                <div class="stat-mini-value" id="statVersions">0</div>
+                <div class="stat-mini-label">Versions publiées</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value" id="statFeatures">0</div>
+                <div class="stat-mini-label">Améliorations</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value" id="statCurrent">2.0</div>
+                <div class="stat-mini-label">Version actuelle</div>
+            </div>
+        </div>
+
+        <!-- Recherche + filtres -->
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Rechercher une nouveauté...">
+            </div>
+            <div class="filters" id="filtersContainer"></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline"></div>
+
+        <div class="no-results" id="noResults">
+            🤔 Aucun résultat trouvé pour ta recherche
+        </div>
+    </div>
+
+    <!-- Compteur easter egg -->
+    <div class="egg-counter" id="eggCounter">🔓 ...</div>
+
+    <script src="../script.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        // === Données du changelog ===
+        const VERSIONS = [
+            {
+                version: '2.0',
+                date: 'Mai 2026',
+                current: true,
+                features: [
+                    { icon: '🔐', title: 'Connexion', desc: 'Compte Google (Firebase) ou mode invité, désactivé pour les primaires (CGU).', category: 'Compte' },
+                    { icon: '☁️', title: 'Sauvegarde cloud', desc: 'Paramètres et succès synchronisés sur tous tes appareils.', category: 'Compte' },
+                    { icon: '👤', title: 'Profil', desc: 'Page profil avec stats, modification du prénom, du niveau et de la classe.', category: 'Profil' },
+                    { icon: '🏆', title: 'Succès', desc: 'Système d\'XP, niveaux et succès débloquables.', category: 'Profil' },
+                    { icon: '⭐', title: 'Recommandations', desc: 'Badge "Recommandé" sur ton niveau et ta classe.', category: 'Jeux' },
+                    { icon: '🎯', title: 'Toggle Ma classe', desc: 'Choisis entre "Ma classe" et "Toutes les classes" pour accéder direct à tes jeux.', category: 'Jeux' },
+                    { icon: '👋', title: 'Accueil personnalisé', desc: 'Message d\'accueil qui change selon l\'heure de la journée.', category: 'UI' }
+                ]
+            },
+            {
+                version: '1.0',
+                date: 'Novembre 2024',
+                current: false,
+                features: [
+                    { icon: '✨', title: 'Interface', desc: 'Interface web moderne et intuitive, navigation fluide multi-pages.', category: 'UI' },
+                    { icon: '🎨', title: 'Personnalisation', desc: '8 fonds d\'écran, mode clair/sombre, 8 polices et 8 styles de boutons.', category: 'UI' },
+                    { icon: '📚', title: 'Catalogue', desc: '78 jeux référencés du CP à la Terminale.', category: 'Jeux' },
+                    { icon: '💾', title: 'Sauvegarde locale', desc: 'Tes préférences gardées dans ton navigateur.', category: 'Compte' }
+                ]
+            }
+        ];
+
+        // Catégories uniques
+        const allCategories = new Set();
+        VERSIONS.forEach(v => v.features.forEach(f => allCategories.add(f.category)));
+        const CATEGORIES = ['Tous', ...allCategories];
+
+        // === Compteurs animés ===
+        function animateCounter(el, target, suffix = '') {
+            const duration = 1200;
+            const startTime = performance.now();
+            const startValue = 0;
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+                const value = Math.floor(startValue + (target - startValue) * eased);
+                el.textContent = value + suffix;
+                if (progress < 1) requestAnimationFrame(step);
+                else el.textContent = target + suffix;
+            }
+            requestAnimationFrame(step);
+        }
+
+        const totalFeatures = VERSIONS.reduce((sum, v) => sum + v.features.length, 0);
+        animateCounter(document.getElementById('statVersions'), VERSIONS.length);
+        animateCounter(document.getElementById('statFeatures'), totalFeatures);
+        // Version actuelle (pas animée car contient un point)
+        const currentVersion = VERSIONS.find(v => v.current);
+        document.getElementById('statCurrent').textContent = 'v' + currentVersion.version;
+
+        // === Marquage des nouveautés depuis la dernière visite ===
+        const lastSeenVersion = localStorage.getItem('changelogLastSeen');
+        // On marque comme "nouveau" si l'utilisateur n'a pas vu la version actuelle
+        const showNewBadge = lastSeenVersion !== currentVersion.version;
+        // On enregistre la version actuelle comme vue (après affichage)
+        setTimeout(() => {
+            localStorage.setItem('changelogLastSeen', currentVersion.version);
+        }, 2000);
+
+        // === Affichage des filtres ===
+        const filtersContainer = document.getElementById('filtersContainer');
+        let currentFilter = 'Tous';
+
+        function renderFilters() {
+            filtersContainer.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-pill' + (cat === currentFilter ? ' active' : '');
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    currentFilter = cat;
+                    renderFilters();
+                    applyFilters();
+                };
+                filtersContainer.appendChild(btn);
+            });
+        }
+        renderFilters();
+
+        // === Affichage de la timeline ===
+        const timeline = document.getElementById('timeline');
+        VERSIONS.forEach((v, vIndex) => {
+            const block = document.createElement('div');
+            block.className = 'version-block';
+            block.style.animationDelay = (vIndex * 0.15) + 's';
+
+            const newBadgeHtml = (v.current && showNewBadge)
+                ? '<span class="new-badge">🆕 NOUVEAU</span>'
+                : '';
+            const tagClass = v.current ? 'tag-current' : 'tag-old';
+            const tagText = v.current ? 'ACTUELLE' : 'ANCIENNE';
+
+            block.innerHTML = `
+                <div class="version-dot ${v.current ? 'current' : ''}"></div>
+                <div class="version-header">
+                    <div>
+                        <div class="version-title">
+                            Version ${v.version}
+                            <span class="version-tag ${tagClass}">${tagText}</span>
+                            ${newBadgeHtml}
+                        </div>
+                        <div class="version-date">${v.date}</div>
+                    </div>
+                </div>
+                <div class="features-grid" data-version="${v.version}">
+                    ${v.features.map(f => `
+                        <div class="feature-card" data-category="${f.category}" data-text="${(f.title + ' ' + f.desc).toLowerCase()}">
+                            <span class="feature-category">${f.category}</span>
+                            <div class="feature-icon">${f.icon}</div>
+                            <div class="feature-title">${f.title}</div>
+                            <div class="feature-desc">${f.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            timeline.appendChild(block);
+        });
+
+        // === Filtres ===
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            let anyVisible = false;
+
+            document.querySelectorAll('.feature-card').forEach(card => {
+                const matchesFilter = currentFilter === 'Tous' || card.dataset.category === currentFilter;
+                const matchesSearch = !searchTerm || card.dataset.text.includes(searchTerm);
+
+                card.classList.toggle('hidden-by-filter', !matchesFilter);
+                card.classList.toggle('hidden-by-search', !matchesSearch);
+
+                if (matchesFilter && matchesSearch) anyVisible = true;
+            });
+
+            // Cacher les blocs de version qui n'ont plus de feature visible
+            document.querySelectorAll('.version-block').forEach(block => {
+                const visibleCards = block.querySelectorAll('.feature-card:not(.hidden-by-filter):not(.hidden-by-search)');
+                block.classList.toggle('hidden-by-search', visibleCards.length === 0);
+            });
+
+            document.getElementById('noResults').classList.toggle('visible', !anyVisible);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+        // === Progression de la barre verticale au scroll ===
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = Math.min((scrollTop / docHeight) * 100, 100);
+            document.documentElement.style.setProperty('--scroll-progress', progress + '%');
+        }
+        window.addEventListener('scroll', updateScrollProgress);
+        updateScrollProgress();
+
+        // === Easter egg : 7 clics sur le titre ===
+        const title = document.getElementById('changelogTitle');
+        const eggCounter = document.getElementById('eggCounter');
+        let clickCount = 0;
+        let clickTimeout = null;
+
+        title.addEventListener('click', () => {
+            clickCount++;
+
+            // Affichage du compteur après 3 clics
+            if (clickCount >= 3 && clickCount < 7) {
+                eggCounter.textContent = `🔓 ${clickCount}/7`;
+                eggCounter.classList.add('visible');
+            }
+
+            // Reset si l'utilisateur arrête de cliquer
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => {
+                clickCount = 0;
+                eggCounter.classList.remove('visible');
+            }, 2000);
+
+            // Déclenchement à 7 clics
+            if (clickCount >= 7) {
+                title.classList.add('egg-found');
+                eggCounter.textContent = '✨ Bravo !';
+                setTimeout(() => {
+                    window.location.href = 'credits.html';
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - À propos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* Lien créateur (subtil, doré au survol) */
+        .creator-link {
+            color: inherit;
+            text-decoration: none;
+            font-weight: 700;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .creator-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            transition: width 0.4s ease;
+            border-radius: 2px;
+        }
+        .creator-link:hover {
+            color: #fbbf24;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+        }
+        .creator-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="parametres.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title">ℹ️ À propos</h1>
+        <p class="subtitle">PlaySmart - Version 2.0</p>
+
+        <div class="about-card">
+            <h2>📚 PlaySmart - Projet CIEL</h2>
+            <p>
+                🔐 Cybersécurité<br>
+                💻 Informatique et Réseaux<br>
+                ⚡ Électronique
+            </p>
+
+            <hr>
+
+            <h2>👨‍💻 Développement</h2>
+            <p>
+                Développé par <a href="https://dmaxence.netlify.app/" target="_blank" rel="noopener noreferrer" class="creator-link" id="creatorLink">Maxence Davanture</a><br>
+                Design moderne et intuitif<br>
+                💜 Fait avec passion
+            </p>
+
+            <hr>
+
+            <h2>🛠️ Technologies</h2>
+            <p>
+                HTML5, CSS3, JavaScript ES6+<br>
+                Firebase (Auth Google + Firestore)<br>
+                Architecture multi-fichiers<br>
+                Design responsive
+            </p>
+
+            <hr>
+
+            <h2>🎯 Mission</h2>
+            <p>
+                Une plateforme éducative innovante<br>
+                pour apprendre en s'amusant !
+            </p>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        // === Easter egg : succès "Tour du propriétaire" ===
+        // Au clic sur le nom : on stocke un flag.
+        // Au retour sur l'onglet (l'utilisateur revient du site perso) : on débloque le succès.
+        const creatorLink = document.getElementById('creatorLink');
+        let waitingForReturn = false;
+
+        creatorLink.addEventListener('click', () => {
+            // Si succès déjà débloqué, on ne fait rien de spécial (le lien marche normalement)
+            const unlocked = AchievementSystem.getUnlocked().map(u => u.id);
+            if (unlocked.includes('owner_tour')) return;
+
+            waitingForReturn = true;
+            // Petit délai pour laisser le temps au nouvel onglet de s'ouvrir
+            sessionStorage.setItem('owner_tour_pending', Date.now().toString());
+        });
+
+        // Détecter le retour sur l'onglet
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && waitingForReturn) {
+                const pending = sessionStorage.getItem('owner_tour_pending');
+                if (pending) {
+                    const elapsed = Date.now() - parseInt(pending, 10);
+                    // On vérifie qu'au moins 2 secondes se sont écoulées (pour éviter un déclenchement accidentel)
+                    if (elapsed >= 2000) {
+                        AchievementSystem.unlock('owner_tour');
+                        sessionStorage.removeItem('owner_tour_pending');
+                        waitingForReturn = false;
+                    }
+                }
+            }
+        });
+
+        // Au cas où l'utilisateur revient en focus sur la fenêtre sans changement de visibilité
+        window.addEventListener('focus', () => {
+            if (waitingForReturn) {
+                const pending = sessionStorage.getItem('owner_tour_pending');
+                if (pending) {
+                    const elapsed = Date.now() - parseInt(pending, 10);
+                    if (elapsed >= 2000) {
+                        AchievementSystem.unlock('owner_tour');
+                        sessionStorage.removeItem('owner_tour_pending');
+                        waitingForReturn = false;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

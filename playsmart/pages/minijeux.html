@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <title>PlaySmart - Mini-Jeux</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="../index.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title">🎮 Mini-Jeux</h1>
+        <p class="subtitle">Sélectionnez votre niveau</p>
+
+        <div class="button-group centered" id="levelButtons"></div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script>
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        const userLevel = localStorage.getItem('userLevel');
+
+        const levels = [
+            { id: 'primaire', icon: '🎒', label: 'Primaire' },
+            { id: 'college', icon: '📚', label: 'Collège' },
+            { id: 'lycee', icon: '🎓', label: 'Lycée' }
+        ];
+
+        const container = document.getElementById('levelButtons');
+        levels.forEach(lvl => {
+            const link = document.createElement('a');
+            link.href = `selection-classe.html?niveau=${lvl.id}&type=minijeux`;
+            link.className = 'btn';
+
+            const isRecommended = (userLevel === lvl.id);
+            if (isRecommended) {
+                link.classList.add('recommended');
+                link.innerHTML = `
+                    <span class="btn-icon">${lvl.icon}</span>
+                    <span class="btn-text">${lvl.label}</span>
+                    <span class="recommend-badge">⭐ Recommandé</span>
+                `;
+            } else {
+                link.innerHTML = `
+                    <span class="btn-icon">${lvl.icon}</span>
+                    <span class="btn-text">${lvl.label}</span>
+                `;
+            }
+            container.appendChild(link);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlaySmart - Profil</title>
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="shortcut icon" href="../assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Comfortaa:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .profile-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 92%;
+            margin: 20px auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+        }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .profile-info { flex: 1; min-width: 200px; }
+        .profile-name { font-size: 1.8rem; font-weight: bold; margin-bottom: 6px; color: var(--text-color); }
+        .profile-email { font-size: 0.95rem; opacity: 0.8; margin-bottom: 10px; color: var(--text-color); }
+        .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .badge.guest { background: rgba(156, 163, 175, 0.4); }
+        .badge.google { background: rgba(66, 133, 244, 0.4); }
+        .badge.scholar { background: rgba(34, 197, 94, 0.4); }
+
+        .edit-profile-row {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .edit-profile-btn, .google-connect-btn, .logout-btn-inline {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .edit-profile-btn {
+            background: rgba(102, 126, 234, 0.35);
+            color: var(--text-color);
+            border: 1px solid rgba(102, 126, 234, 0.6);
+        }
+        .edit-profile-btn:hover {
+            background: rgba(102, 126, 234, 0.55);
+            transform: translateY(-2px);
+        }
+        .google-connect-btn {
+            background: white;
+            color: #1f2937;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+        .google-connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        .google-connect-btn svg { width: 18px; height: 18px; }
+        .logout-btn-inline {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .logout-btn-inline:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .level-block {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .level-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .level-current { font-size: 1.6rem; font-weight: bold; color: var(--text-color); }
+        .level-current .lvl-number { color: #fbbf24; font-size: 2.2rem; }
+        .level-xp-text { font-size: 0.95rem; opacity: 0.85; color: var(--text-color); }
+        .xp-bar {
+            background: rgba(0, 0, 0, 0.3);
+            height: 16px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            transition: width 0.6s ease;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stat-value { font-size: 2rem; font-weight: bold; color: var(--text-color); margin-bottom: 4px; }
+        .stat-label { font-size: 0.85rem; opacity: 0.85; color: var(--text-color); }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 30px 20px 15px;
+            color: var(--text-color);
+            text-align: center;
+        }
+
+        .achievements-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 92%;
+            margin: 0 auto 20px;
+        }
+
+        .achievement-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .filter-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        .filter-btn.active { background: rgba(255, 255, 255, 0.3); border-color: white; }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .achievement {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .achievement.unlocked {
+            background: rgba(255, 215, 0, 0.12);
+            border-color: rgba(255, 215, 0, 0.4);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.1);
+        }
+        .achievement.locked { opacity: 0.5; filter: grayscale(0.5); }
+        .achievement:hover { transform: translateY(-3px); }
+        .achievement-icon { font-size: 2.2rem; line-height: 1; }
+        .achievement-info { flex: 1; }
+        .achievement-name { font-weight: bold; margin-bottom: 4px; color: var(--text-color); font-size: 0.95rem; }
+        .achievement-desc { font-size: 0.8rem; opacity: 0.8; color: var(--text-color); line-height: 1.4; }
+        .achievement-xp {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 0.7rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        .achievement.unlocked .achievement-xp { background: gold; color: #1f2937; }
+
+        .danger-zone {
+            background: rgba(239, 68, 68, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 900px;
+            width: 92%;
+            margin: 20px auto;
+            text-align: center;
+        }
+        .danger-zone h3 { color: #fca5a5; margin-bottom: 8px; font-size: 1.15rem; }
+        .danger-zone p {
+            color: var(--text-color);
+            opacity: 0.85;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+        .delete-btn {
+            padding: 12px 28px;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.9);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: rgba(239, 68, 68, 0.6);
+            color: white;
+        }
+        .delete-btn:hover { background: rgba(220, 38, 38, 0.9); transform: translateY(-2px); }
+
+        .form-field { margin-bottom: 18px; text-align: left; }
+        .form-field label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #f1f5f9;
+            font-size: 1rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+        .form-select { background: rgba(30, 30, 50, 0.95); cursor: pointer; }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #fbbf24;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .form-input:disabled { opacity: 0.6; cursor: not-allowed; }
+        .form-help {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 6px;
+            color: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <a href="../index.html" class="back-btn">← Retour</a>
+
+    <div class="container">
+        <h1 class="title">👤 Mon Profil</h1>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar" id="avatar">👤</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="userName">-</div>
+                    <div class="profile-email" id="userEmail"></div>
+                    <div class="profile-badges" id="userBadges"></div>
+                </div>
+            </div>
+
+            <div class="edit-profile-row" id="actionsRow">
+                <button class="edit-profile-btn" id="editProfileBtn">
+                    ✏️ Modifier mon profil
+                </button>
+                <button class="google-connect-btn" id="googleConnectBtn" style="display:none">
+                    <svg viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Se connecter avec Google
+                </button>
+                <button class="logout-btn-inline" id="logoutBtn">
+                    🚪 Se déconnecter
+                </button>
+            </div>
+
+            <div class="level-block">
+                <div class="level-row">
+                    <div class="level-current">Niveau <span class="lvl-number" id="lvlNumber">1</span></div>
+                    <div class="level-xp-text" id="xpText">0 / 200 XP</div>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width: 0%"></div></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="statXp">0</div>
+                    <div class="stat-label">XP totale</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statUnlocked">0</div>
+                    <div class="stat-label">Succès débloqués</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Succès au total</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">🏆 Succès</h2>
+        <div class="achievements-card">
+            <div class="achievement-filters" id="filters"></div>
+            <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+
+        <div class="danger-zone">
+            <h3>⚠️ Zone de danger</h3>
+            <p id="dangerDesc">Cette action est irréversible. Réfléchis bien avant !</p>
+            <button class="delete-btn" id="deleteAccountBtn">
+                🗑️ Supprimer mon compte
+            </button>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/levels.js"></script>
+    <script src="../js/achievements.js"></script>
+    <script type="module">
+        import { FirebaseAPI } from '../js/firebase-config.js';
+
+        if (!localStorage.getItem('userType')) {
+            window.location.href = '../login.html';
+        }
+
+        const { CLASSES_BY_LEVEL, LEVEL_LABELS } = window.PLAYSMART_LEVELS;
+
+        function refresh() {
+            const userType = localStorage.getItem('userType');
+            const userName = localStorage.getItem('userName') || 'Utilisateur';
+            const userEmail = localStorage.getItem('userEmail') || '';
+            const userPhoto = localStorage.getItem('userPhoto') || '';
+            const userLevel = localStorage.getItem('userLevel') || 'primaire';
+            const userClasse = localStorage.getItem('userClasse') || '';
+
+            document.getElementById('userName').textContent = userName;
+            document.getElementById('userEmail').textContent = userEmail || (userType === 'guest' ? 'Mode invité' : '');
+
+            if (userPhoto && userType === 'google') {
+                document.getElementById('avatar').innerHTML = `<img src="${userPhoto}" alt="${userName}">`;
+            } else {
+                document.getElementById('avatar').textContent = userType === 'guest' ? '👤' : '🙂';
+            }
+
+            const badgesEl = document.getElementById('userBadges');
+            badgesEl.innerHTML = '';
+
+            const typeBadge = document.createElement('span');
+            typeBadge.className = `badge ${userType}`;
+            typeBadge.textContent = userType === 'google' ? '☁️ Compte Google' : '👻 Invité (local)';
+            badgesEl.appendChild(typeBadge);
+
+            const scholarBadge = document.createElement('span');
+            scholarBadge.className = 'badge scholar';
+            const levelLabel = LEVEL_LABELS[userLevel] || userLevel;
+            scholarBadge.textContent = userClasse ? `${levelLabel} - ${userClasse}` : levelLabel;
+            badgesEl.appendChild(scholarBadge);
+
+            // Bouton "Se connecter avec Google" visible seulement pour invité non-primaire
+            const googleBtn = document.getElementById('googleConnectBtn');
+            if (userType === 'guest' && userLevel !== 'primaire') {
+                googleBtn.style.display = 'inline-flex';
+            } else {
+                googleBtn.style.display = 'none';
+            }
+
+            // Bouton "Se déconnecter" : seulement pour les comptes Google
+            // (Pour les invités, ça ferait la même chose que "Supprimer", donc inutile)
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.style.display = userType === 'google' ? 'inline-flex' : 'none';
+
+            // Texte zone de danger adapté
+            const dangerDesc = document.getElementById('dangerDesc');
+            if (userType === 'google') {
+                dangerDesc.textContent = 'La suppression efface définitivement tous tes succès, ton XP et tes paramètres. Ton compte Google sera retiré de PlaySmart. Une re-confirmation Google peut être demandée.';
+            } else {
+                dangerDesc.textContent = 'La suppression efface définitivement ton compte invité, tous tes succès et ton XP. Ces données sont locales et ne peuvent pas être récupérées.';
+            }
+
+            // XP & Niveau
+            const progress = AchievementSystem.getProgress();
+            document.getElementById('lvlNumber').textContent = progress.level;
+            document.getElementById('xpText').textContent = `${progress.currentXp} / ${progress.neededXp} XP`;
+            document.getElementById('xpFill').style.width = progress.percent + '%';
+
+            // Stats : on compte parmi les succès VISIBLES uniquement
+            const visibleAchievements = AchievementSystem.getVisible();
+            const unlocked = AchievementSystem.getUnlocked();
+            const visibleIds = new Set(visibleAchievements.map(a => a.id));
+            const visibleUnlocked = unlocked.filter(u => visibleIds.has(u.id));
+
+            document.getElementById('statXp').textContent = progress.totalXp;
+            document.getElementById('statUnlocked').textContent = visibleUnlocked.length;
+            document.getElementById('statTotal').textContent = visibleAchievements.length;
+
+            renderAchievements();
+        }
+
+        function buildFilters() {
+            const visible = AchievementSystem.getVisible();
+            const categories = ['Tous', ...new Set(visible.map(a => a.category))];
+            const filtersEl = document.getElementById('filters');
+            filtersEl.innerHTML = '';
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn' + (cat === 'Tous' ? ' active' : '');
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    currentFilter = cat;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderAchievements();
+                };
+                filtersEl.appendChild(btn);
+            });
+        }
+        let currentFilter = 'Tous';
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            grid.innerHTML = '';
+            const unlockedIds = AchievementSystem.getUnlocked().map(u => u.id);
+            const visible = AchievementSystem.getVisible();
+            const filtered = currentFilter === 'Tous'
+                ? visible
+                : visible.filter(a => a.category === currentFilter);
+
+            filtered.forEach(a => {
+                const isUnlocked = unlockedIds.includes(a.id);
+                const isSecret = a.secret && !isUnlocked;
+
+                const displayName = isSecret ? 'Succès secret' : a.name;
+                const displayDesc = isSecret ? 'Quelque chose à découvrir...' : a.desc;
+                const displayIcon = isUnlocked ? a.icon : '🔒';
+
+                const div = document.createElement('div');
+                div.className = 'achievement ' + (isUnlocked ? 'unlocked' : 'locked');
+                div.innerHTML = `
+                    <div class="achievement-icon">${displayIcon}</div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">${displayName}</div>
+                        <div class="achievement-desc">${displayDesc}</div>
+                    </div>
+                    ${a.xp > 0 ? `<div class="achievement-xp">+${a.xp} XP</div>` : ''}
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // === Modifier le profil ===
+        document.getElementById('editProfileBtn').addEventListener('click', async () => {
+            const userType = localStorage.getItem('userType');
+            const currentName = localStorage.getItem('userName') || '';
+            const currentLevel = localStorage.getItem('userLevel') || 'primaire';
+            const currentClasse = localStorage.getItem('userClasse') || '';
+
+            const classesOptions = (level) => CLASSES_BY_LEVEL[level]
+                .map(c => `<option value="${c}" ${c === currentClasse ? 'selected' : ''}>${c}</option>`)
+                .join('');
+
+            const bodyHtml = `
+                <div class="form-field">
+                    <label>Prénom</label>
+                    <input type="text" class="form-input" data-field="name" value="${currentName.replace(/"/g, '&quot;')}" maxlength="20" ${userType === 'google' ? 'disabled' : ''}>
+                    ${userType === 'google' ? '<div class="form-help">Le prénom vient de ton compte Google et ne peut pas être modifié ici.</div>' : '<div class="form-help">20 caractères maximum.</div>'}
+                </div>
+                <div class="form-field">
+                    <label>Niveau scolaire</label>
+                    <select class="form-select" data-field="level" id="modal-level-select">
+                        <option value="primaire" ${currentLevel === 'primaire' ? 'selected' : ''}>🎒 Primaire</option>
+                        <option value="college" ${currentLevel === 'college' ? 'selected' : ''}>📚 Collège</option>
+                        <option value="lycee" ${currentLevel === 'lycee' ? 'selected' : ''}>🎓 Lycée</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Classe</label>
+                    <select class="form-select" data-field="classe" id="modal-classe-select">
+                        ${classesOptions(currentLevel)}
+                    </select>
+                </div>
+            `;
+
+            const result = await psFormModal('Modifier mon profil', bodyHtml, {
+                icon: '✏️',
+                confirmText: 'Enregistrer',
+                onRender: (modal) => {
+                    const levelSelect = modal.querySelector('#modal-level-select');
+                    const classeSelect = modal.querySelector('#modal-classe-select');
+                    levelSelect.addEventListener('change', () => {
+                        const newLevel = levelSelect.value;
+                        classeSelect.innerHTML = CLASSES_BY_LEVEL[newLevel]
+                            .map(c => `<option value="${c}">${c}</option>`)
+                            .join('');
+                    });
+                },
+                validate: (values) => {
+                    if (userType !== 'google' && (!values.name || !values.name.trim())) {
+                        return 'Le prénom ne peut pas être vide.';
+                    }
+                    return null;
+                }
+            });
+
+            if (!result) return;
+
+            const oldClasse = localStorage.getItem('userClasse');
+            const classeChanged = result.classe !== oldClasse;
+
+            if (userType !== 'google') {
+                localStorage.setItem('userName', result.name.trim());
+            }
+            localStorage.setItem('userLevel', result.level);
+            localStorage.setItem('userClasse', result.classe);
+
+            await syncSettings();
+            refresh();
+            buildFilters(); // rafraîchir les filtres car les succès de maîtrise changent
+
+            if (classeChanged) {
+                await psAlert(`Bienvenue dans ta nouvelle classe (${result.classe}) ! Voici tes nouveaux défis.`, {
+                    title: '🎓 Nouvelle classe', icon: '🎉', buttonText: 'C\'est parti !'
+                });
+            } else {
+                await psAlert('Profil mis à jour avec succès !', {
+                    title: 'C\'est fait', icon: '✅', buttonText: 'Top !'
+                });
+            }
+        });
+
+        async function syncSettings() {
+            if (FirebaseAPI.isReady()) {
+                const user = FirebaseAPI.getCurrentUser();
+                if (user) {
+                    await FirebaseAPI.saveUserData(user.uid, {
+                        displayName: localStorage.getItem('userName'),
+                        level: localStorage.getItem('userLevel'),
+                        classe: localStorage.getItem('userClasse'),
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            }
+        }
+
+        // === Se connecter avec Google (depuis invité non-primaire) ===
+        // Nouvelle logique :
+        //   - Si compte Google existe → on charge depuis Firestore (oublie l'invité)
+        //   - Si compte Google neuf → on transfère l'invité vers Google
+        document.getElementById('googleConnectBtn').addEventListener('click', async () => {
+            if (!FirebaseAPI.isReady()) {
+                await psAlert('Firebase n\'est pas configuré.', { icon: '⚠️', title: 'Erreur' });
+                return;
+            }
+
+            const ok = await psConfirm(
+                'Tu vas te connecter avec Google.\n\nSi tu as déjà un compte Google PlaySmart, on chargera tes données existantes.\nSinon, ton compte invité sera transféré vers Google.',
+                { title: 'Se connecter avec Google ?', icon: '☁️', confirmText: 'Continuer' }
+            );
+            if (!ok) return;
+
+            try {
+                const user = await FirebaseAPI.signInWithGoogle();
+                const cloudData = await FirebaseAPI.loadUserData(user.uid);
+
+                if (cloudData) {
+                    // === COMPTE GOOGLE EXISTANT ===
+                    // On charge tout depuis Firestore (et on oublie les données invité)
+                    if (cloudData.settings) {
+                        Object.entries(cloudData.settings).forEach(([k, v]) => {
+                            if (v !== null && v !== undefined) localStorage.setItem(k, v);
+                        });
+                    }
+                    if (cloudData.achievements) {
+                        localStorage.setItem('achievements', JSON.stringify(cloudData.achievements));
+                    } else {
+                        localStorage.removeItem('achievements');
+                    }
+                    if (cloudData.bonusXp !== undefined) {
+                        localStorage.setItem('bonusXp', cloudData.bonusXp.toString());
+                    } else {
+                        localStorage.removeItem('bonusXp');
+                    }
+                    if (cloudData.level) localStorage.setItem('userLevel', cloudData.level);
+                    if (cloudData.classe) localStorage.setItem('userClasse', cloudData.classe);
+
+                    localStorage.setItem('userType', 'google');
+                    localStorage.setItem('userName', user.displayName || 'Utilisateur');
+                    localStorage.setItem('userEmail', user.email || '');
+                    localStorage.setItem('userPhoto', user.photoURL || '');
+
+                    await psAlert(`Bon retour ${user.displayName ? user.displayName.split(' ')[0] : ''} ! Tes données Google ont été chargées.`, {
+                        title: 'Compte retrouvé', icon: '🎉', buttonText: 'Génial'
+                    });
+                } else {
+                    // === NOUVEAU COMPTE GOOGLE ===
+                    // On transfère les données invité vers Google
+                    await FirebaseAPI.saveUserData(user.uid, {
+                        displayName: user.displayName,
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        level: localStorage.getItem('userLevel'),
+                        classe: localStorage.getItem('userClasse'),
+                        achievements: AchievementSystem.getUnlocked(),
+                        bonusXp: AchievementSystem.getBonusXp(),
+                        settings: {
+                            backgroundId: localStorage.getItem('backgroundId'),
+                            backgroundGradient: localStorage.getItem('backgroundGradient'),
+                            backgroundPairIndex: localStorage.getItem('backgroundPairIndex'),
+                            darkMode: localStorage.getItem('darkMode'),
+                            buttonStyle: localStorage.getItem('buttonStyle'),
+                            fontFamily: localStorage.getItem('fontFamily')
+                        },
+                        createdAt: new Date().toISOString()
+                    });
+
+                    localStorage.setItem('userType', 'google');
+                    localStorage.setItem('userName', user.displayName || localStorage.getItem('userName'));
+                    localStorage.setItem('userEmail', user.email || '');
+                    localStorage.setItem('userPhoto', user.photoURL || '');
+
+                    AchievementSystem.unlock('google_link');
+                    await psAlert('Compte Google créé ! Tes données invité ont été transférées vers Google et sont maintenant sauvegardées en ligne.', {
+                        title: 'Compte lié', icon: '🎉', buttonText: 'Génial'
+                    });
+                }
+                refresh();
+                buildFilters();
+                // Appliquer immédiatement les paramètres (fond, police, etc.) sans avoir à naviguer
+                if (window.PlaySmartApp && window.PlaySmartApp.applySettings) {
+                    window.PlaySmartApp.applySettings();
+                }
+            } catch (error) {
+                console.error(error);
+                await psAlert('Erreur lors de la connexion : ' + error.message, { icon: '❌', title: 'Échec' });
+            }
+        });
+
+        // === Déconnexion ===
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            const userType = localStorage.getItem('userType');
+
+            if (userType === 'guest') {
+                const ok = await psConfirm(
+                    'En mode invité, te déconnecter supprime définitivement ton compte et toutes tes données (succès, XP, paramètres).\n\nVeux-tu vraiment te déconnecter ?',
+                    { title: 'Se déconnecter en invité ?', icon: '🚪', confirmText: 'Oui, supprimer et quitter', danger: true }
+                );
+                if (!ok) return;
+
+                localStorage.clear();
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const ok = await psConfirm(
+                'Veux-tu vraiment te déconnecter ?\nTes données restent sauvegardées dans ton compte Google.',
+                { title: 'Déconnexion', icon: '🚪', confirmText: 'Me déconnecter' }
+            );
+            if (!ok) return;
+
+            await FirebaseAPI.signOut();
+            localStorage.clear();
+            window.location.href = '../login.html';
+        });
+
+        // === Supprimer le compte (RGPD complète) ===
+        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+            const userType = localStorage.getItem('userType');
+            const msg = userType === 'google'
+                ? '⚠️ Cette action SUPPRIME définitivement ton compte :\n• Tous tes succès et XP\n• Tous tes paramètres\n• Ton document dans Firebase\n• Ton compte est retiré de PlaySmart\n\n💡 Une re-confirmation Google peut être demandée pour des raisons de sécurité.\n\nCette action est IRRÉVERSIBLE.'
+                : '⚠️ Cette action SUPPRIME définitivement ton compte invité :\n• Tous tes succès et XP\n• Tous tes paramètres\n\nLes données étant locales, elles ne peuvent pas être récupérées.';
+
+            const ok = await psConfirm(msg, {
+                title: 'Supprimer mon compte ?', icon: '🗑️', confirmText: 'Supprimer', danger: true
+            });
+            if (!ok) return;
+
+            const confirmed = await psConfirm(
+                'DERNIÈRE CONFIRMATION : supprimer définitivement ton compte ?',
+                { title: '⚠️ Action irréversible', icon: '⚠️', confirmText: 'Oui, supprimer', danger: true }
+            );
+            if (!confirmed) return;
+
+            if (userType === 'google' && FirebaseAPI.isReady()) {
+                try {
+                    // Suppression RGPD complète : Firestore + Firebase Auth
+                    await FirebaseAPI.deleteAccount();
+                } catch (error) {
+                    console.error(error);
+                    if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+                        await psAlert('Suppression annulée : tu n\'as pas confirmé avec Google.', {
+                            title: 'Annulé', icon: '❌', buttonText: 'OK'
+                        });
+                        return;
+                    }
+                    await psAlert('Erreur lors de la suppression : ' + (error.message || error.code), {
+                        title: 'Échec', icon: '❌', buttonText: 'OK'
+                    });
+                    return;
+                }
+            }
+
+            localStorage.clear();
+            await psAlert('Compte supprimé définitivement. Au revoir !', {
+                title: 'À bientôt', icon: '👋', buttonText: 'D\'accord'
+            });
+            window.location.href = '../login.html';
+        });
+
+        buildFilters();
+        refresh();
+    </script>
+</body>
+</html>
